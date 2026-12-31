@@ -102,6 +102,7 @@ fn is_executable(path: &std::path::Path) -> bool {
 
 pub struct Output {
     pub ok: bool,
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     pub code: Option<i32>,
     pub stdout: String,
     pub stderr: String,

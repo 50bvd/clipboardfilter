@@ -82,6 +82,7 @@ impl Temporary {
     fn new() -> io::Result<Self> {
         let name = format!("clipboardfilter2-update-{}", uuid::Uuid::new_v4());
         let path = std::env::temp_dir().join(name);
+        #[cfg_attr(not(unix), allow(unused_mut))]
         let mut builder = fs::DirBuilder::new();
         #[cfg(unix)]
         {
