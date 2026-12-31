@@ -141,6 +141,11 @@ impl FilterRunner {
         }
     }
 
+    /// Ends the worker. The next text starts a new one.
+    pub fn stop(&mut self) {
+        self.worker = None;
+    }
+
     /// Filters a text. After an error the next call starts a new worker.
     pub fn filter(&mut self, text: &str) -> Result<FilterResult, FilterError> {
         if text.is_empty() {

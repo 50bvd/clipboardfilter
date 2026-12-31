@@ -619,6 +619,7 @@ impl Core {
         };
         // The new version needs the shortcut and to be the only instance
         self.watcher.stop();
+        lock(&self.runner).stop();
         if let Some(registered) = lock(&self.shortcut).take_if(|r| r.method == Method::System) {
             shortcut::unregister(self, registered);
         }
@@ -650,6 +651,8 @@ impl Core {
             self.filter_clipboard_in_background(false);
         } else if has("--toggle-auto") {
             self.toggle_auto();
+        } else if has("--quit") {
+            self.app.exit(0);
         } else if has("--show") {
             self.show_main_window();
         } else {
@@ -718,6 +721,10 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         notified_update: Mutex::default(),
     });
     app.manage(Arc::clone(&core));
+    if std::env::args().any(|a| a == "--quit") {
+        app.exit(0); // It was not running
+        return Ok(());
+    }
     core.start(is_new);
     Ok(())
 }
@@ -761,7 +768,13 @@ pub fn run() {
                 event: tauri::WindowEvent::Destroyed,
                 ..
             } if label == "main" => core.main_window_closed(),
-            RunEvent::Exit => core.watcher.stop(),
+            RunEvent::Exit => {
+                core.watcher.stop();
+                // Not while a text is being filtered: the worker then ends by itself
+                if let Ok(mut runner) = core.runner.try_lock() {
+                    runner.stop();
+                }
+            }
             #[cfg(target_os = "macos")]
             RunEvent::Reopen { .. } => core.show_main_window(),
             _ => {}

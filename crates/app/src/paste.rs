@@ -5,7 +5,22 @@
 //! - Linux: xdotool on X11; ydotool, dotool or wtype on Wayland, then xdotool
 //!   (XWayland windows only).
 
+use std::thread;
+use std::time::Duration;
+
 use serde::Serialize;
+
+/// The keys of the shortcut are still held when it triggers. They would be
+/// combined with the simulated ones, and X11 gives every key to the app that
+/// registered the shortcut until they are released.
+fn wait_for_release(is_held: impl Fn() -> bool) {
+    for _ in 0..150 {
+        if !is_held() {
+            return;
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+}
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Backend {
@@ -20,8 +35,22 @@ mod system {
     use std::thread;
     use std::time::Duration;
 
-    use super::Backend;
+    use x11rb::connection::Connection;
+    use x11rb::protocol::xproto::ConnectionExt;
+
+    use super::{Backend, wait_for_release};
     use crate::platform::{SESSION, Session, find_command, run};
+
+    fn wait_for_x11_keys() {
+        let Ok((x11, _)) = x11rb::connect(None) else {
+            return;
+        };
+        wait_for_release(|| {
+            let keys = x11.query_keymap().ok().and_then(|c| c.reply().ok());
+            keys.is_some_and(|k| k.keys.iter().any(|&bits| bits != 0))
+        });
+        let _ = x11.flush();
+    }
 
     pub fn backends() -> Vec<Backend> {
         let x11 = *SESSION == Session::X11;
@@ -43,9 +72,10 @@ mod system {
 
     pub fn paste() -> Option<&'static str> {
         if *SESSION == Session::Wayland {
-            // The keys of the shortcut are still held and would be combined
-            // with the simulated Ctrl+V
+            // There, an app cannot know which keys are held
             thread::sleep(Duration::from_millis(150));
+        } else {
+            wait_for_x11_keys();
         }
         let run = |name, args: &[&str], input| {
             run(name, args, input, Duration::from_secs(2)).is_some_and(|o| o.ok)
@@ -74,15 +104,12 @@ mod system {
 
 #[cfg(windows)]
 mod system {
-    use std::thread;
-    use std::time::Duration;
-
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
         GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput,
         VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT, VK_V,
     };
 
-    use super::Backend;
+    use super::{Backend, wait_for_release};
 
     pub fn backends() -> Vec<Backend> {
         vec![Backend {
@@ -108,16 +135,10 @@ mod system {
     }
 
     pub fn paste() -> Option<&'static str> {
-        // The keys of the shortcut would be combined with the simulated Ctrl+V
         let modifiers = [VK_SHIFT, VK_CONTROL, VK_MENU, VK_LWIN, VK_RWIN];
-        for _ in 0..150 {
-            // SAFETY: no pointer involved
-            let held = |vk: &u16| unsafe { GetAsyncKeyState(i32::from(*vk)) } < 0;
-            if !modifiers.iter().any(held) {
-                break;
-            }
-            thread::sleep(Duration::from_millis(10));
-        }
+        // SAFETY: no pointer involved
+        let held = |vk: &u16| unsafe { GetAsyncKeyState(i32::from(*vk)) } < 0;
+        wait_for_release(|| modifiers.iter().any(held));
         let inputs = [
             key(VK_CONTROL, 0),
             key(VK_V, 0),
@@ -146,12 +167,13 @@ mod system {
     use core_foundation::dictionary::{CFDictionary, CFDictionaryRef};
     use core_foundation::string::{CFString, CFStringRef};
 
-    use super::Backend;
+    use super::{Backend, wait_for_release};
 
     #[link(name = "ApplicationServices", kind = "framework")]
     unsafe extern "C" {
         static kAXTrustedCheckOptionPrompt: CFStringRef;
         fn AXIsProcessTrustedWithOptions(options: CFDictionaryRef) -> u8;
+        fn CGEventSourceFlagsState(source: i32) -> u64;
     }
 
     pub fn backends() -> Vec<Backend> {
@@ -180,7 +202,11 @@ mod system {
         if !is_allowed(true) {
             return None;
         }
-        thread::sleep(Duration::from_millis(80));
+        // Shift, Control, Option and Command
+        const MODIFIERS: u64 = 0x1E_0000;
+        // SAFETY: no pointer involved; 1 is the state of the keyboard
+        wait_for_release(|| unsafe { CGEventSourceFlagsState(1) } & MODIFIERS != 0);
+        thread::sleep(Duration::from_millis(30));
         let script = r#"tell application "System Events" to keystroke "v" using command down"#;
         let status = Command::new("/usr/bin/osascript")
             .args(["-e", script])

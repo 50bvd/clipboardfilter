@@ -60,8 +60,12 @@ async function screenshot(name) {
   if (shots) fs.writeFileSync(path.join(shots, `${name}.png`), Buffer.from(await driver('GET', '/screenshot'), 'base64'));
 }
 
+/** Some distributions have no WebKitWebDriver: the page is then not checked. */
+const hasDriver = (process.env.PATH || '').split(':').some(d => fs.existsSync(path.join(d, 'WebKitWebDriver')));
+
 const steps = [];
 const step = (name, action) => steps.push([name, action]);
+const pageStep = (name, action) => step(name, hasDriver ? action : async () => console.log('     skipped: no WebKitWebDriver'));
 
 step('starts and copies the 1.x configuration', async () => {
   const previous = path.join(env.XDG_CONFIG_HOME, 'clipboard-filter');
@@ -73,6 +77,13 @@ step('starts and copies the 1.x configuration', async () => {
     schemaVersion: 2, filters, customFolders: [], settings: { language: 'fr', startMinimized: false, checkUpdates: false, notifications: false }
   }));
   start('openbox', [], { stdio: 'ignore' });
+  if (!hasDriver) {
+    start(binary, []);
+    await until('window', () => run('xdotool', ['search', '--name', '^ClipboardFilter$']));
+    await sleep(3000);
+    assert.equal(JSON.parse(fs.readFileSync(config, 'utf-8')).filters.length, 113);
+    return;
+  }
   start('WebKitWebDriver', [`--port=${PORT}`]);
   await until('WebKitWebDriver', () => driver('GET', '/status').then(() => true));
   const capabilities = { alwaysMatch: { 'webkitgtk:browserOptions': { binary, args: [] } } };
@@ -83,7 +94,7 @@ step('starts and copies the 1.x configuration', async () => {
   await screenshot('1-filters');
 });
 
-step('the page has no access to the system', async () => {
+pageStep('the page has no access to the system', async () => {
   assert.equal(await page('return typeof require + typeof process + typeof window.__TAURI__'), 'undefinedundefinedundefined');
   const refused = (command) => driver('POST', '/execute/async', {
     script: 'const [c, done] = arguments; window.__TAURI_INTERNALS__.invoke(c, {}).then(() => done("allowed"), e => done(String(e)))', args: [command]
@@ -93,7 +104,7 @@ step('the page has no access to the system', async () => {
   }
 });
 
-step('filters the text of the Test tab', async () => {
+pageStep('filters the text of the Test tab', async () => {
   await page('document.querySelector(\'[data-tab="test"]\').click()');
   await page(`const i = document.getElementById('test-input'); i.value = arguments[0]; i.dispatchEvent(new Event('input'))`, `${SAMPLE}\nPROJET-42 😀`);
   const output = await until('result', () => page('const o = document.getElementById("test-output"); return (o.value ?? o.textContent).includes("[projet]") && (o.value ?? o.textContent)'));
@@ -102,7 +113,7 @@ step('filters the text of the Test tab', async () => {
   await screenshot('2-test');
 });
 
-step('changes a setting and stores it', async () => {
+pageStep('changes a setting and stores it', async () => {
   await page('document.querySelector(\'[data-tab="settings"]\').click()');
   await page(`const s = document.getElementById('theme-select'); s.value = 'dark'; s.dispatchEvent(new Event('change', { bubbles: true }))`);
   await until('dark theme', () => page('return document.body.classList.contains("dark-theme")'));
@@ -123,8 +134,11 @@ step('the shortcut pastes filtered text in another window', async () => {
   run('xdotool', ['windowactivate', '--sync', id]);
   await sleep(700); // The text field receives the focus after the window
   copy(`clé ${FAKE.github} et PROJET-7`);
-  run('xdotool', ['key', 'ctrl+shift+v']);
-  const text = await until('pasted text', () => fs.readFileSync(pasted, 'utf-8'));
+  // Held for a moment, as fingers do
+  run('xdotool', ['keydown', 'ctrl', 'keydown', 'shift', 'keydown', 'v', 'sleep', '0.25', 'keyup', 'v', 'sleep', '0.1', 'keyup', 'shift', 'keyup', 'ctrl']);
+  const text = await until('pasted text', () => fs.readFileSync(pasted, 'utf-8')).catch((error) => {
+    throw new Error(`${error.message}\n     clipboard: ${readClipboard()}, active window: ${run('xdotool', ['getactivewindow', 'getwindowname'])}`);
+  });
   assert.equal(text, 'clé gh*_REDACTED et [projet]');
   assert.equal(readClipboard(), text);
 });

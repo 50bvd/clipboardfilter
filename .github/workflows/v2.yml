@@ -64,7 +64,8 @@ jobs:
       - name: Updates of the app (Linux)
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get install -y webkit2gtk-driver xvfb dbus-x11
+          sudo apt-get install -y webkit2gtk-driver || sudo apt-get install -y webkitgtk-webdriver
+          sudo apt-get install -y xvfb dbus-x11
           cargo build --locked --profile e2e -p clipboardfilter2 --features test-server
           dbus-run-session -- xvfb-run -a node scripts/e2e-update.js target/e2e/clipboardfilter2
 
