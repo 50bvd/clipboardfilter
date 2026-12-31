@@ -555,7 +555,7 @@ dependencies = [
 
 [[package]]
 name = "clipboardfilter2"
-version = "2.0.0-beta.3"
+version = "2.0.0"
 dependencies = [
  "arboard",
  "ashpd",
@@ -1112,7 +1112,7 @@ dependencies = [
 
 [[package]]
 name = "filter-core"
-version = "2.0.0-beta.3"
+version = "2.0.0"
 dependencies = [
  "memchr",
  "regress",

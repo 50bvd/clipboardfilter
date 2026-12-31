@@ -159,8 +159,8 @@ impl FilterRunner {
                 worker
             }
         };
-        // Scale the timeout with the input size (2 ms per KB, for slow computers)
-        let timeout = self.base_timeout + Duration::from_millis(text.len() as u64 / 512);
+        // Scale the timeout with the input size (4 ms per KB, for slow computers)
+        let timeout = self.base_timeout + Duration::from_millis(text.len() as u64 / 256);
         let request = Request::Filter {
             text: text.to_owned(),
             timeout_ms: timeout.as_millis() as u64,
