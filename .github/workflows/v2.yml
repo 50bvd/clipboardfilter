@@ -142,6 +142,8 @@ jobs:
     container:
       image: ${{ matrix.image }}
       options: --init --shm-size=1g
+      env: # Not set by every image
+        PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     steps:
       - name: Tools of the actions
         run: |

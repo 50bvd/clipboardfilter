@@ -10,6 +10,7 @@ case "$ID ${ID_LIKE:-}" in
   *debian* | *ubuntu*)
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -q
+    apt-get install -y -q udev # Missing in the images; a real system has it
     # What a user does; its dependencies come with it
     apt-get install -y -q "$packages"/*.deb
     apt-get install -y -q webkit2gtk-driver xvfb xauth openbox xdotool xclip dbus sway wtype wl-clipboard \
@@ -37,3 +38,9 @@ case "$ID ${ID_LIKE:-}" in
     exit 1
     ;;
 esac
+
+# Not in the PATH everywhere
+driver=$(command -v WebKitWebDriver || find /usr/lib* /usr/libexec -name WebKitWebDriver | head -n 1)
+ln -sf "$driver" /usr/local/bin/WebKitWebDriver
+# A copy has no file capability, which containers refuse to run
+cp "$(command -v sway)" /usr/local/bin/sway

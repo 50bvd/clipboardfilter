@@ -4,6 +4,7 @@
 const assert = require('node:assert/strict');
 const { execFileSync, spawn } = require('child_process');
 const fs = require('fs');
+const http = require('http');
 const os = require('os');
 const path = require('path');
 const { SAMPLE, FAKE } = require('../test/fixtures');
@@ -37,9 +38,20 @@ const copy = (text) => execFileSync('xclip', ['-selection', 'clipboard', '-i'], 
 
 let session = '';
 async function driver(method, url, body) {
-  const response = await fetch(`http://127.0.0.1:${PORT}${session}${url}`, { method, body: body && JSON.stringify(body) });
-  const { value } = await response.json();
-  if (!response.ok) throw new Error(`${url}: ${JSON.stringify(value).slice(0, 500)}`);
+  // Not `fetch`: its header "Content-Type: …; charset" or its connection are
+  // refused by some versions of the driver
+  const { ok, value } = await new Promise((resolve, reject) => {
+    const data = body && Buffer.from(JSON.stringify(body));
+    const headers = data ? { 'Content-Type': 'application/json', 'Content-Length': data.length } : {};
+    http.request({ host: '127.0.0.1', port: PORT, path: session + url, method, headers, agent: false }, (response) => {
+      const parts = [];
+      response.on('data', d => parts.push(d)).on('end', () => {
+        const text = Buffer.concat(parts).toString();
+        try { resolve({ ok: response.statusCode === 200, value: JSON.parse(text).value }); } catch { reject(new Error(`${url}: ${response.statusCode} ${text}`)); }
+      });
+    }).on('error', e => reject(new Error(`${url}: ${e.message}`))).end(data);
+  });
+  if (!ok) throw new Error(`${url}: ${JSON.stringify(value).slice(0, 500)}`);
   return value;
 }
 /** Runs the body of a function in the page. */

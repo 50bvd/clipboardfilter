@@ -405,3 +405,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md#releases-maintainer). In short:
 - Patterns stay JavaScript regular expressions, run by [`regress`](https://github.com/ridiculousfish/regress); `syntax.rs` handles the few differences with JavaScript.
 - Filters run in a separate process (`filter-worker`) which ends itself on a timeout: a text is never returned unfiltered.
 - `cargo test` runs the unit tests; `npm run parity` compares both engines on random texts generated from the filters (`npm run parity -- <seed>` replays a run).
+
+`crates/app` is the 2.0 app itself (Tauri). `build.rs` reuses the pages of `src/` with a few edits, and `bridge.js` gives them the same `window.api` as the 1.x preload script. It is installed next to the 1.x version (`com.clipboardfilter.v2`) and copies its configuration on the first run.
+
+- Linux libraries to build it: `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`.
+- `cargo run -p clipboardfilter2` runs it; `npx tauri build` in `crates/app` makes the installers.
+- `scripts/e2e-linux.js` (X11), `scripts/e2e-wayland.js` (sway) and `scripts/e2e-desktop.js` (Windows, macOS) test the real app. The *ClipboardFilter 2.0* workflow runs them on nine Linux distributions; `scripts/e2e-setup.sh` installs what they need.
+- Not available yet: installing updates from the app (the release page is opened instead).

@@ -43,7 +43,8 @@ const steps = {
   async 'starts in a Wayland session'() {
     const swayConfig = path.join(home, 'sway');
     fs.writeFileSync(swayConfig, 'xwayland disable\noutput * resolution 1280x900\n');
-    start('sway', ['-c', swayConfig]);
+    const log = fs.openSync(path.join(home, 'sway.log'), 'w');
+    spawn('sway', ['-d', '-c', swayConfig], { env, stdio: ['ignore', log, log] });
     env.WAYLAND_DISPLAY = await until('sway', () => fs.readdirSync(runtime).find(f => /^wayland-\d+$/.test(f)));
     // A session has a keyboard: without one, windows miss the first simulated keys
     start('wtype', ['-s', '120000', '-k', 'Shift_L']);
@@ -90,6 +91,7 @@ const steps = {
     } catch (error) {
       failed = true;
       console.log(`FAIL ${name}\n     ${error.message}`);
+      console.log(fs.readFileSync(path.join(home, 'sway.log'), 'utf-8').split('\n').slice(-25).join('\n'));
       break;
     }
   }
