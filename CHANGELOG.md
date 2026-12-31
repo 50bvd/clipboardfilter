@@ -235,7 +235,11 @@ First stable release with full Linux support. Changes since 1.0.0:
 
 - First public release (Windows).
 
-[Unreleased]: https://github.com/50bvd/clipboardfilter/compare/v1.2.6-beta.1...develop
+[Unreleased]: https://github.com/50bvd/clipboardfilter/compare/v2.0.0...develop
+[2.0.0]: https://github.com/50bvd/clipboardfilter/compare/v2.0.0-beta.3...v2.0.0
+[2.0.0-beta.3]: https://github.com/50bvd/clipboardfilter/compare/v2.0.0-beta.2...v2.0.0-beta.3
+[2.0.0-beta.2]: https://github.com/50bvd/clipboardfilter/compare/v2.0.0-beta.1...v2.0.0-beta.2
+[2.0.0-beta.1]: https://github.com/50bvd/clipboardfilter/compare/v1.2.6-beta.1...v2.0.0-beta.1
 [1.2.6-beta.1]: https://github.com/50bvd/clipboardfilter/compare/v1.2.5...v1.2.6-beta.1
 [1.2.5]: https://github.com/50bvd/clipboardfilter/compare/v1.2.4...v1.2.5
 [1.2.4]: https://github.com/50bvd/clipboardfilter/compare/v1.2.3...v1.2.4

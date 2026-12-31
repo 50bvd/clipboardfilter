@@ -168,6 +168,7 @@ Contributions are welcome: bug reports, new filters, translations and code.
 - Test builds of `develop` are available in [Actions › Build & Release](https://github.com/50bvd/clipboardfilter/actions/workflows/release.yml) (Artifacts).
 - Beta versions are published as [pre-releases](https://github.com/50bvd/clipboardfilter/releases).
 - Security issue? See the [security policy](SECURITY.md). Please do not open a public issue.
+- Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 - See the [changelog](CHANGELOG.md) for what changed in each version.
 
 ## 🔏 Code signing policy
@@ -205,12 +206,3 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ---
 
 **⭐ Star this repo if you find it useful!**
-
-
-
-
-
-
-
-
-

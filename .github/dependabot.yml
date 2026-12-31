@@ -25,3 +25,9 @@ updates:
     target-branch: develop
     schedule:
       interval: monthly
+    # One pull request: some actions only work with the same version (CodeQL)
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci

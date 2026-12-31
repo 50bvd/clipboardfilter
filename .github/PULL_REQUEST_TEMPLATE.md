@@ -23,4 +23,5 @@
 - [ ] `cargo fmt --check`, `cargo clippy` and `cargo test` pass
 - [ ] New UI text is added to every file in `locales/`
 - [ ] New default filters were checked in the Test tab (no false positives on common text)
+- [ ] No secrets, tokens or personal data added
 - [ ] `CHANGELOG.md` is updated (section "Unreleased")

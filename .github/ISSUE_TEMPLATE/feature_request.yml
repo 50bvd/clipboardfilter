@@ -1,17 +1,24 @@
 name: Feature request
-description: Suggest an idea or a new default filter
+description: Suggest an idea or an improvement
 labels: [enhancement]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: What problem would it solve?
+      label: What problem does this solve?
+      description: The need or the problem, before the solution.
     validations:
       required: true
   - type: textarea
-    id: proposal
+    id: solution
     attributes:
       label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
   - type: textarea
     id: filter
     attributes:
