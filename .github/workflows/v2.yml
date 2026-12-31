@@ -160,7 +160,7 @@ jobs:
           version=$(node -p "require('./crates/app/tauri.conf.json').version")
           mkdir out
           collect() {
-            find target -path '*/release/bundle/*' -type f -name "$1" -exec cp {} "out/ClipboardFilter2_${version}_$2" \;
+            find target -path '*/release/bundle/*' -type f -name "ClipboardFilter 2$1" -exec cp {} "out/ClipboardFilter2_${version}_$2" \;
           }
           collect '*.deb' amd64.deb
           collect '*.rpm' x86_64.rpm
@@ -168,6 +168,9 @@ jobs:
           collect '*-setup.exe' x64-setup.exe
           collect '*.dmg' universal.dmg
           ls -l out
+          if [ -f out/*.AppImage ]; then # Really the app, with its libraries
+            (cd "$RUNNER_TEMP" && "$OLDPWD"/out/*.AppImage --appimage-extract > /dev/null && test -x squashfs-root/usr/bin/clipboardfilter2)
+          fi
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -258,6 +261,21 @@ jobs:
         run: |
           mkdir -p shots
           dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' node scripts/e2e-linux.js /usr/bin/clipboardfilter2 shots
+
+      - name: Test the AppImage
+        if: ${{ !cancelled() }}
+        env:
+          HOME: /root
+          E2E_PYTHON: /usr/bin/python3
+          E2E_NO_DRIVER: '1'
+        run: | # Extracted: containers cannot mount it
+          mkdir -p shots appimage
+          file=$(ls "$PWD"/packages/*.AppImage)
+          chmod +x "$file"
+          (cd appimage && "$file" --appimage-extract > /dev/null)
+          export APPDIR="$PWD/appimage/squashfs-root"
+          export APPIMAGE="$APPDIR/AppRun"
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' node scripts/e2e-linux.js "$APPIMAGE" shots
 
       - name: Test on Wayland
         if: ${{ !cancelled() }}

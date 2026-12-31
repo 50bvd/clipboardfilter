@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [2.0.0-beta.2] - 2026-12-31
+
+Rewritten in Rust (Tauri). It is installed **next to** the 1.x as "ClipboardFilter 2" and copies your filters and settings on its first run. **Quit the 1.x before starting it**: both use the same shortcut.
+
+### Fixed
+- The AppImage of 2.0.0-beta.1 was not the app but a build tool: do not use it.
+
 ## [2.0.0-beta.1] - 2026-12-31
 
 First public test of the 2.0, rewritten in Rust (Tauri). It is installed **next to** the 1.x as "ClipboardFilter 2" and copies your filters and settings on its first run, without changing those of the 1.x. **Quit the 1.x before starting it**: both use the same shortcut.
