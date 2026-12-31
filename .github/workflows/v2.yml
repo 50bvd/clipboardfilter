@@ -70,7 +70,7 @@ jobs:
           # The oldest supported distribution: newer ones run the same files
           - { platform: linux, os: ubuntu-22.04, args: '--bundles deb,rpm,appimage' }
           - { platform: windows, os: windows-latest, args: '--bundles nsis' }
-          - { platform: mac, os: macos-latest, args: '--bundles dmg --target universal-apple-darwin' }
+          - { platform: mac, os: macos-latest, args: '--bundles app,dmg --target universal-apple-darwin' }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -133,6 +133,7 @@ jobs:
   distributions:
     name: ${{ matrix.image }}
     needs: build
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
