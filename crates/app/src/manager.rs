@@ -203,7 +203,7 @@ struct ReplacementMigration {
     to: String,
 }
 
-/// Default patterns fixed after a release (table of the 1.x versions). A
+/// Default patterns fixed after a release with every pattern shipped before. A
 /// stored filter is updated only when it is still one of the shipped versions.
 fn migrate(filters: &mut [Filter]) {
     let migrations: Migrations = serde_json::from_str(include_str!("../data/migrations.json"))
@@ -656,8 +656,7 @@ mod tests {
     fn the_previous_configuration_is_copied_and_migrated() {
         let dir = Dir::new();
         let legacy: Value =
-            serde_json::from_str(include_str!("../../../test/legacy-default-filters.json"))
-                .unwrap();
+            serde_json::from_str(include_str!("../data/default-filters-1.0.0.json")).unwrap();
         let mut filters = legacy["filters"].as_array().unwrap().clone();
         for (i, f) in filters.iter_mut().enumerate() {
             f["id"] = format!("id{i}").into();
@@ -687,6 +686,37 @@ mod tests {
         // The 1.x file is not touched
         let after = fs::read_to_string(dir.0.join("previous.json")).unwrap();
         assert_eq!(after, previous);
+    }
+
+    /// To change a default filter: add its previous pattern to migrations.json.
+    #[test]
+    fn every_pattern_shipped_before_is_migrated() {
+        let migrations: Migrations =
+            serde_json::from_str(include_str!("../data/migrations.json")).unwrap();
+        let shipped = shipped_filters();
+        let index = |key: &String| {
+            let same = |f: &Filter| f.description_key.as_ref() == Some(key);
+            shipped.iter().position(same).expect(key)
+        };
+        for (key, m) in &migrations.patterns {
+            let i = index(key);
+            for old in &m.from {
+                let mut filters = shipped.clone();
+                filters[i].pattern.clone_from(old);
+                filters[i].case_sensitive = false;
+                migrate(&mut filters);
+                assert_eq!(filters[i].pattern, shipped[i].pattern, "{key}");
+                let expected = shipped[i].case_sensitive;
+                assert_eq!(filters[i].case_sensitive, expected, "{key}");
+            }
+        }
+        for (key, m) in &migrations.replacements {
+            let i = index(key);
+            let mut filters = shipped.clone();
+            filters[i].replacement.clone_from(&m.from);
+            migrate(&mut filters);
+            assert_eq!(filters[i].replacement, shipped[i].replacement, "{key}");
+        }
     }
 
     #[test]

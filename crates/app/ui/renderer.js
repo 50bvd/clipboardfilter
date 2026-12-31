@@ -770,7 +770,7 @@ async function refreshDiagnostics() {
     [t('system.clipboardBackend', {}, 'Clipboard access'), d.clipboardBackend],
     [t('system.autoMode', {}, 'Automatic mode'), t(`system.watch.${d.watchMode}`, {}, d.watchMode)],
     [t('system.tray', {}, 'System tray'), d.trayAvailable ? '✔' : '✖'],
-    ['Version', `${d.version} (Electron ${d.electron})`]
+    ['Version', `${d.version} (Tauri ${d.tauri})`]
   ];
   $('diag-table').innerHTML = rows.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join('');
 

@@ -1,5 +1,5 @@
-// Gives the interface the same `window.api` as the preload script of the 1.x
-// versions. Runs before the scripts of the page.
+// Gives `window.api` to the interface, its only access to the app.
+// Runs before the scripts of the page.
 (() => {
   const tauri = window.__TAURI_INTERNALS__;
   const listen = (event, callback) => tauri.invoke('plugin:event|listen', {

@@ -5,7 +5,7 @@ use filter_core::{
     required_literal, validate_pattern,
 };
 
-const NORMAL_TEXT: &str = include_str!("../../../test/normal-text.txt");
+const NORMAL_TEXT: &str = include_str!("normal-text.txt");
 
 fn rule(pattern: &str, replacement: &str) -> Rule {
     Rule {
@@ -66,6 +66,111 @@ fn specific_filters_win_over_broad_ones() {
     assert_eq!(set.apply(url).filtered, "postgresql://***REDACTED***");
     let bic = "Code BIC : DEUTDEFF";
     assert_eq!(ids(&set.apply(bic)), ["filters.finance.swift"]);
+}
+
+#[test]
+fn real_formats_are_masked() {
+    let secrets = [
+        (
+            concat!(
+                "OPENAI_API_KEY=",
+                "sk-",
+                "proj-",
+                "abcdefghijklmnopqrstuvwxyz0123456789ABCD"
+            ),
+            "abcdefgh",
+        ),
+        (
+            concat!("export AWS_ACCESS_KEY_ID=", "AK", "IA", "IOSFODNN7EXAMPLE"),
+            "IOSFODNN7",
+        ),
+        (
+            concat!(
+                "github: ",
+                "gh",
+                "p_",
+                "abcdefghijklmnopqrstuvwxyz0123456789AB"
+            ),
+            "abcdefgh",
+        ),
+        (
+            concat!(
+                "db: ",
+                "postgres",
+                "://",
+                "admin:hun",
+                "ter2@db.internal:5432/app"
+            ),
+            "hunter2",
+        ),
+        ("Contact: jane.doe@example.com", "jane.doe"),
+        ("Card 4111111111111111 exp 12/29", "4111111111111111"),
+        ("BIC BNPAFRPPXXX", "BNPAFRPP"),
+        ("SWIFT code: CRLYFRPP", "CRLYFRPP"),
+        ("N° RPPS : 10001234567", "10001234567"),
+        ("rocommunity public123 10.0.0.0/24", "public123"),
+        ("community=s3cret", "s3cret"),
+        (
+            concat!("\"pass", "phrase\": \"Correct", "Horse9\""),
+            "Horse9",
+        ),
+        ("set secret \"$9$abcDEF123\"", "abcDEF123"),
+        (
+            concat!("?sv=2022-11-02&se=2026-01-01&s", "ig=abcDEF%3D"),
+            "abcDEF",
+        ),
+    ];
+    let set = defaults(false);
+    for (text, secret) in secrets {
+        assert!(!set.apply(text).filtered.contains(secret), "{text}");
+    }
+    // Filtering twice changes nothing more
+    let all = secrets.map(|(text, _)| text).join("\n");
+    for set in [defaults(false), defaults(true)] {
+        let once = set.apply(&all).filtered;
+        let twice = set.apply(&once);
+        assert_eq!((twice.filtered, twice.count), (once, 0));
+    }
+}
+
+#[test]
+fn each_format_keeps_its_own_filter() {
+    let set = defaults(false);
+    let private_key = |body: &str| {
+        let line = |name: &str| format!("-----{name} PRIVATE KEY-----");
+        format!("{}\n{body}\n{}", line("BEGIN"), line("END"))
+    };
+    for (text, expected) in [
+        // "passphrase=" contains "se=", which is also a part of Azure addresses
+        (
+            concat!("wpa_pass", "phrase=", "MonWifiDeTest").to_owned(),
+            "wpa_passphrase: ***REDACTED***".to_owned(),
+        ),
+        (
+            concat!("snmp-server community ", "TestCommunaute").to_owned(),
+            "snmp-server community ***REDACTED***".to_owned(),
+        ),
+        (private_key("MIIEvQIBADANBg"), private_key("***REDACTED***")),
+    ] {
+        let result = set.apply(&text);
+        assert_eq!((result.filtered, result.count), (expected, 1));
+    }
+
+    let set = defaults(true);
+    for (text, id) in [
+        (
+            "7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV",
+            "filters.finance.solana",
+        ),
+        ("FR7630006000011234567890189", "filters.finance.iban"),
+    ] {
+        assert_eq!(ids(&set.apply(text)), [id]);
+    }
+    // Numbers at the end of a line are not joined with the next line
+    let lines = "UTR : 1234567890\n066 next line\nMatricule: 123456\n091 next line";
+    assert_eq!(set.apply(lines).filtered.lines().count(), 4);
+    let prose = "Budget : 1500 euros. Réseau / système. Réunion à 14h30, version 1.2.3.";
+    assert_eq!(set.apply(prose).filtered, prose);
 }
 
 #[test]

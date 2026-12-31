@@ -7,7 +7,7 @@ const fs = require('fs');
 const http = require('http');
 const os = require('os');
 const path = require('path');
-const { SAMPLE, FAKE } = require('../test/fixtures');
+const { SAMPLE, FAKE } = require('./e2e-fixtures');
 
 const binary = path.resolve(process.argv[2]);
 const shots = process.argv[3];

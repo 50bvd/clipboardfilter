@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- The project is now only in Rust: the code of the 1.x (Electron) is removed. It stays available at the tag `v1.2.5`.
+
 ## [2.0.0] - 2026-12-31
 
 ClipboardFilter is rewritten in Rust (Tauri): same interface, same 112 filters and same results as the 1.x, in a much lighter app.

@@ -1,8 +1,7 @@
-//! ClipboardFilter filtering engine (2.0).
+//! ClipboardFilter filtering engine.
 //!
-//! Port of the 1.x TypeScript engine (`src/filterEngine.ts`,
-//! `src/filterRunner.ts`). Both give the same output for the same filters:
-//! `npm run parity` compares them.
+//! It gives the same output as the JavaScript engine of the 1.x versions for
+//! the same filters: `tests/reference.rs` checks it.
 
 mod defaults;
 mod engine;

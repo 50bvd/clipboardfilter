@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ClipboardFilter</title>
   <link rel="stylesheet" href="styles.css">
@@ -11,7 +11,7 @@
 <body class="update-page">
   <main class="update-card">
     <header class="update-header">
-      <img src="../assets/icon.png" class="update-logo" alt="">
+      <img src="icon.png" class="update-logo" alt="">
       <div>
         <h1 id="update-title">ClipboardFilter</h1>
         <p class="update-versions" id="update-versions"></p>

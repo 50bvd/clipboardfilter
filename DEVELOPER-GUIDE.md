@@ -2,414 +2,108 @@
 
 ## 🏗️ Architecture
 
-### Technology Stack
-- **Framework:** Electron 44
-- **Language:** TypeScript (main process) + plain JavaScript (sandboxed renderer)
-- **UI:** HTML5 + CSS3 (no framework)
-- **Build:** npm + electron-builder 26
-- **Runtime dependencies:** none
+ClipboardFilter is a [Rust](https://rust-lang.org/) app with a web interface shown by the system's own web view ([Tauri 2](https://tauri.app/)). No framework and no bundler: the interface is plain HTML, CSS and JavaScript.
 
-### Project Structure
 ```
 clipboardfilter/
-├── src/
-│   ├── main.ts              # Main process: windows, tray, shortcut, IPC, notifications
-│   ├── preload.ts           # Whitelisted API exposed to the renderer (contextBridge)
-│   ├── filterEngine.ts      # Pure filtering engine (also the worker thread source)
-│   ├── filterRunner.ts      # Runs the engine in a worker with a timeout (ReDoS-safe)
-│   ├── filterManager.ts     # Filters / folders / settings, validation, migrations
-│   ├── store.ts             # In-memory JSON store with atomic, debounced writes
-│   ├── platform.ts          # Session detection, clipboard (wl-clipboard), autostart
-│   ├── keyboardSimulator.ts # Paste keystroke: PowerShell helper / osascript / xdotool, ydotool, dotool, wtype
-│   ├── clipboardWatcher.ts  # Automatic mode (polling or wl-paste --watch)
-│   ├── localeManager.ts     # i18n with English fallback
-│   ├── renderer.html        # UI markup (strict CSP, data-i18n attributes)
-│   ├── renderer.js          # UI logic (no Node access, event delegation)
-│   └── styles.css           # Styling
-├── locales/                 # en, fr, de, es, it
-├── test/                    # node:test unit tests
-├── scripts/                 # build/run helpers, bench.js
-├── default-filters.json     # Default filter library
-└── package.json
+├── crates/
+│   ├── filter-core/            # Filtering engine, without any interface
+│   │   ├── src/engine.rs       # Compiles the filters and applies them to a text
+│   │   ├── src/syntax.rs       # Differences between `regress` and JavaScript regular expressions
+│   │   ├── src/literal.rs      # Skips quickly the filters that cannot match
+│   │   ├── src/replacement.rs  # Replacement templates ($1, $&, $<name>…)
+│   │   ├── src/runner.rs       # Runs the engine in another process, with a timeout
+│   │   ├── src/worker.rs       # That other process
+│   │   └── tests/              # Tests, with results of the 1.x engine to compare with
+│   └── app/                    # The app
+│       ├── src/app.rs          # Start, windows, tray icon, notifications, command line
+│       ├── src/ipc.rs          # Commands offered to the interface
+│       ├── src/bridge.js       # `window.api`, the only access of the interface to the app
+│       ├── src/manager.rs      # Filters, folders, settings: validation, storage, migrations
+│       ├── src/clipboard.rs    # Reads and writes the clipboard
+│       ├── src/watcher.rs      # Automatic mode
+│       ├── src/shortcut.rs     # Global shortcut (system, GNOME, desktop portal)
+│       ├── src/paste.rs        # Sends the paste keystroke to the active window
+│       ├── src/platform.rs     # Session detection, external tools
+│       ├── src/updates.rs      # Looks for new versions
+│       ├── src/installer.rs    # Downloads, checks and installs them
+│       ├── src/locale.rs       # Translations
+│       ├── data/               # Former default filters, to update the ones users have
+│       ├── ui/                 # Interface
+│       └── tauri.conf.json     # Version, identity and installers
+├── default-filters.json        # The 112 default filters
+├── locales/                    # en, fr, de, es, it
+└── scripts/                    # End-to-end tests
 ```
+
+### Filtering
+- Patterns are JavaScript regular expressions, run by [`regress`](https://github.com/ridiculousfish/regress). `syntax.rs` handles the few differences, so that the filters users wrote for the 1.x give the same results.
+- Filters run in a separate process (the app started with `--filter-worker`), which ends itself after 3 seconds, or a little more for a large text. Nothing is pasted then, and the slow filter is named in a notification: a text is never returned unfiltered.
 
 ### Security model
-- The renderer runs with `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false` and a strict CSP
-  (`script-src 'self'`, no inline handlers). It only reaches the main process through the channels
-  whitelisted in `preload.ts`; every IPC handler checks the sender and validates its input.
-- Every dynamic value inserted in the DOM is escaped; imported templates are validated in the main process.
-- Filtering runs in a worker thread. If it exceeds its time budget the worker is terminated and nothing is
-  pasted (fail closed). The offending filter is reported in a notification.
-- External tools are run with `execFile` (no shell), a timeout and an absolute path. The configuration file is written with mode `0600`.
-- The interface is loaded from `app://bundle/…` (`src/appProtocol.ts`), which only serves `dist/` and `assets/`. `file://` gets no extra privileges.
-- Electron fuses (`build.electronFuses` in `package.json`) disable `RunAsNode`, `NODE_OPTIONS` and `--inspect`, and enforce loading the app from its integrity-checked asar archive. Note: end-to-end tests that drive the packaged app with Playwright need a build with `-c.electronFuses.enableNodeCliInspectArguments=true`.
-- CI actions are pinned to commit SHAs (Dependabot keeps them up to date), checkouts do not persist credentials, CodeQL and dependency review run on every pull request.
+- The interface has no access to the system. It only reaches the app through `window.api.invoke(channel, ...args)`; `ipc.rs` lists the channels and checks every input. Its Content Security Policy forbids remote content and inline scripts.
+- Every dynamic value inserted in the page is escaped, and imported templates are checked by `manager.rs`.
+- External tools (`wl-copy`, `xdotool`…) are run without a shell and with a timeout.
+- The configuration file is only readable by the user. Copied texts are neither stored nor logged; automatic mode only remembers a fingerprint of the last one.
+- An update is only downloaded from the releases of this repository, and checked against their `SHA256SUMS.txt`.
+- CI actions are pinned to commit SHAs. CodeQL and a dependency review run on every pull request.
 
-## 🚀 Getting Started
+## 🚀 Getting started
 
-### Prerequisites
-- Node.js 18+ 
-- npm 9+
-- Windows 10/11 (for native builds)
+You need [Rust](https://rustup.rs/) (stable). On Linux, also install `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`. Node.js is only used by the Tauri command line, which makes the installers, and by the end-to-end tests.
 
-### Setup
 ```bash
-# Clone repository
-git clone https://github.com/your-repo/clipboard-filter.git
-cd clipboard-filter
+cargo run -p clipboardfilter2      # Run the app (quit the installed one first)
+cargo test                         # Unit tests
+cargo fmt && cargo clippy --all-targets
 
-# Install dependencies
 npm install
-
-# Build TypeScript
-npm run build
-
-# Run in development
-npm start
-# or
-.\scripts\run.ps1
+npm run bundle                     # Installers, in target/release/bundle
 ```
 
-## 🔧 Development
+Changes in `crates/app/ui` need a new `cargo run`: the interface is part of the program.
 
-### File Watching
+## 🧪 Tests
+
+| Test | What it checks |
+|------|----------------|
+| `cargo test` | Engine, default filters, storage, migrations, updates |
+| `crates/filter-core/tests/reference.rs` | Same results as the 1.x engine on 39,000 texts (`reference.jsonl.gz`, written by that engine) |
+| `scripts/e2e-linux.js` | The real app on X11: interface, shortcut, paste, automatic mode |
+| `scripts/e2e-wayland.js` | The real app on Wayland (sway) |
+| `scripts/e2e-desktop.js` | The real app on Windows and macOS |
+| `scripts/e2e-update.js` | In-app updates with a fake GitHub (build with `--features test-server`) |
+
 ```bash
-# Terminal 1: Watch TypeScript
-npx tsc --watch
-
-# Terminal 2: Run Electron
-npm start
+cargo build --profile e2e -p clipboardfilter2
+dbus-run-session -- xvfb-run -a node scripts/e2e-linux.js target/e2e/clipboardfilter2
 ```
 
-### Hot Reload
-Renderer changes (HTML/CSS/JS) reload automatically.  
-Main process changes require restart.
+`scripts/e2e-setup.sh` installs what they need on each distribution. The *Build & Release* workflow runs them on Windows, macOS and nine Linux distributions.
 
-### DevTools
-Press **F12** in the app to open Chrome DevTools.
+## 📋 Default filters
 
-## 📝 Code Guidelines
+They are in `default-filters.json`:
 
-### TypeScript (main.ts)
-```typescript
-// Use strict typing
-interface Settings {
-  language: string;
-  theme: 'auto' | 'light' | 'dark';
-  notifications: boolean;
-}
-
-// Document public functions
-/**
- * Loads user settings from file
- * @returns Settings object
- */
-async function loadSettings(): Promise<Settings> {
-  // ...
-}
-```
-
-### JavaScript (renderer.js)
-```javascript
-// Use async/await for IPC
-async function toggleFilter(id, enabled) {
-  applyData(await call('filters:set-enabled', [id], enabled));
-}
-
-// Document complex functions
-/**
- * Applies all enabled filters to text
- * @param {string} text - Input text
- * @returns {string} Filtered text
- */
-function applyFilters(text) {
-  // ...
-}
-```
-
-### CSS (styles.css)
-```css
-/* Use CSS variables for theming */
-:root {
-  --primary: #3b82f6;
-  --background: #1a1a1a;
-  --surface: #2d2d2d;
-  --text: #ffffff;
-}
-
-/* BEM naming convention */
-.filter-card {}
-.filter-card__title {}
-.filter-card__title--active {}
-```
-
-## 🌍 Internationalization
-
-### Adding a New Language
-
-1. **Create locale file:**
-```bash
-cp locales/en.json locales/pt.json
-```
-
-2. **Translate all keys:**
 ```json
 {
-  "config": {
-    "title": "ClipboardFilter - Configuração",
-    "filtersTab": "Filtros",
-    ...
-  }
+  "descriptionKey": "filters.hr.employeeId",
+  "category": "HR",
+  "pattern": "...",
+  "replacement": "...",
+  "useRegex": true,
+  "enabled": true
 }
 ```
 
-3. **Add to localeManager.ts:**
-```typescript
-const SUPPORTED_LOCALES = ['en', 'fr', 'de', 'es', 'it', 'pt'];
-```
+- `descriptionKey` is translated in `locales/*.json` (`en` is used when a translation is missing).
+- `caseSensitive` is optional: the case is ignored by default.
+- When you change a pattern, add the previous one to `crates/app/data/migrations.json`: the app then updates it for the users who did not edit this filter.
 
-4. **Update language selector:**
-```javascript
-const localeNames = {
-  'en': 'English',
-  'fr': 'Français',
-  'de': 'Deutsch',
-  'es': 'Español',
-  'it': 'Italiano',
-  'pt': 'Português'
-};
-```
+## 🌍 Translations
 
-### Translation Keys
-Always use `t()` function:
-```javascript
-document.getElementById('title').textContent = t('config.title');
-showCustomAlert(t('errors.saveFailed'));
-```
+Copy `locales/en.json`, translate its values, add the language to `crates/app/src/locale.rs` and its name to `LOCALE_NAMES` in `crates/app/ui/renderer.js`.
 
-## 🎨 UI Components
+## 🚢 Releases
 
-### Modal Dialog
-```javascript
-function openModal(modalId) {
-  document.getElementById(modalId).style.display = 'flex';
-}
-
-function closeModal(modalId) {
-  document.getElementById(modalId).style.display = 'none';
-}
-```
-
-### Custom Alert
-```javascript
-async function showCustomAlert(message) {
-  // Shows styled alert dialog
-  // Returns Promise that resolves on OK
-}
-```
-
-### Custom Confirm
-```javascript
-async function customConfirm(message) {
-  // Shows confirm dialog with Cancel/OK
-  // Returns Promise<boolean>
-}
-```
-
-## 🔌 IPC Communication
-
-The renderer calls `window.api.invoke(channel, ...args)`; channels are declared in `src/preload.ts`
-and handled in `setupIPC()` in `src/main.ts`. Mutating handlers return the fresh `{ filters, folders }`
-so the UI never needs a second round-trip. Errors are returned as codes (e.g. `invalidRegex`) and
-translated with the `errors.*` keys.
-
-```javascript
-// renderer.js
-const data = await window.api.invoke('filters:set-enabled', ids, true);
-```
-
-Main → renderer: `settings-changed` (e.g. when automatic mode is toggled from the tray).
-
-## 🧪 Testing
-
-```bash
-npm test        # engine equivalence with 1.0.0, replacement templates, ReDoS timeout, storage, validation
-npm run bench   # filtering speed compared with 1.0.0
-```
-
-## 📦 Building
-
-### Development Build
-```bash
-npm run build
-```
-
-### Production Build
-```bash
-npm run package
-```
-
-### Build Options
-```bash
-# Windows installer
-npm run package -- --win
-
-# Portable version
-npm run package -- --win portable
-
-# Both
-npm run package -- --win nsis portable
-```
-
-## 🔐 Code Signing (Optional)
-
-1. **Get code signing certificate**
-   - Windows: Authenticode certificate
-   - Store in safe location
-
-2. **Configure build:**
-```json
-{
-  "build": {
-    "win": {
-      "certificateFile": "path/to/cert.pfx",
-      "certificatePassword": "your-password"
-    }
-  }
-}
-```
-
-## 📋 Filter System
-
-### Filter Structure
-```javascript
-{
-  id: 'uuid',
-  description: 'Credit Card',
-  descriptionKey: 'filters.finance.creditCard', // For defaults
-  category: 'Finance',
-  pattern: '\d{4}-\d{4}-\d{4}-\d{4}',
-  replacement: '****-****-****-****',
-  useRegex: true,
-  enabled: true,
-  folder: 'optional-folder-id'
-}
-```
-
-### Adding Default Filters
-
-Edit `default-filters.json`:
-```json
-{
-  "filters": [
-    {
-      "descriptionKey": "filters.custom.myFilter",
-      "category": "Custom",
-      "pattern": "pattern-here",
-      "replacement": "replacement-here",
-      "useRegex": true,
-      "enabled": true
-    }
-  ]
-}
-```
-
-Add translation keys to all locale files:
-```json
-{
-  "filters": {
-    "custom": {
-      "myFilter": "My Filter Description"
-    }
-  }
-}
-```
-
-## 🐛 Debugging
-
-### Enable DevTools
-```javascript
-// main.ts
-mainWindow.webContents.openDevTools();
-```
-
-### Logging
-```javascript
-// Renderer
-console.log('[FILTER] Processing:', text);
-
-// Main
-console.log('[MAIN] Window created');
-```
-
-### Common Issues
-
-**Filters not applying:**
-- Check filter is enabled
-- Check regex syntax
-- Test in Test tab first
-
-**UI not updating:**
-- Check event listeners
-- Verify IPC handlers
-- Check for console errors
-
-**Build fails:**
-- Run `npm install` again
-- Delete `node_modules` and reinstall
-- Check TypeScript errors: `npx tsc`
-
-## 🚢 Release Process
-
-See [CONTRIBUTING.md](CONTRIBUTING.md#releases-maintainer). In short:
-
-- Every pull request targets `develop` and must pass **CI** (type-check and tests on Windows, macOS and Linux).
-- Each push to `develop` builds the installers (pre-production, available as workflow artifacts).
-- Tag `vX.Y.Z-beta.N` to publish a pre-release, `vX.Y.Z` on `main` to publish a release. The **Build & Release** workflow builds and attaches the installers.
-
-## 📚 Resources
-
-- **Electron Docs:** https://www.electronjs.org/docs
-- **TypeScript Handbook:** https://www.typescriptlang.org/docs
-- **electron-builder:** https://www.electron.build
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create feature branch: `git checkout -b feature/amazing-feature`
-3. Commit changes: `git commit -m 'Add amazing feature'`
-4. Push to branch: `git push origin feature/amazing-feature`
-5. Open Pull Request
-
-### Code Review Checklist
-- [ ] Code follows style guidelines
-- [ ] All tests pass
-- [ ] Documentation updated
-- [ ] Translations added for new strings
-- [ ] No console errors
-- [ ] Performance impact minimal
-
----
-
-**Maintainers:** @50bvd
-**License:** MIT  
-**Version:** 1.0.0
-
-
----
-
-## 🦀 ClipboardFilter 2.0 (Rust)
-
-`crates/filter-core` is the filtering engine of the 2.0, ported from `src/filterEngine.ts` and `src/filterRunner.ts`. The 1.x app does not use it.
-
-- Patterns stay JavaScript regular expressions, run by [`regress`](https://github.com/ridiculousfish/regress); `syntax.rs` handles the few differences with JavaScript.
-- Filters run in a separate process (`filter-worker`) which ends itself on a timeout: a text is never returned unfiltered.
-- `cargo test` runs the unit tests; `npm run parity` compares both engines on random texts generated from the filters (`npm run parity -- <seed>` replays a run).
-
-`crates/app` is the 2.0 app itself (Tauri). `build.rs` reuses the pages of `src/` with a few edits, and `bridge.js` gives them the same `window.api` as the 1.x preload script. It is installed next to the 1.x version (`com.clipboardfilter.v2`) and copies its configuration on the first run.
-
-- Linux libraries to build it: `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`.
-- `cargo run -p clipboardfilter2` runs it; `npx tauri build` in `crates/app` makes the installers.
-- `scripts/e2e-linux.js` (X11), `scripts/e2e-wayland.js` (sway) and `scripts/e2e-desktop.js` (Windows, macOS) test the real app. The *ClipboardFilter 2.0* workflow runs them on nine Linux distributions; `scripts/e2e-setup.sh` installs what they need.
-- To release: set the version in `crates/app/tauri.conf.json` and both `Cargo.toml`, add its section to `CHANGELOG.md`, then run the *ClipboardFilter 2.0* workflow with *publish*. It releases once every test has passed.
-- `scripts/e2e-update.js` tests the in-app updates with a fake GitHub (build with `--features test-server`).
+See [CONTRIBUTING.md](CONTRIBUTING.md#releases-maintainer).

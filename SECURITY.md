@@ -6,10 +6,8 @@ ClipboardFilter handles sensitive data, so security reports are taken seriously.
 
 | Version | Supported |
 |---------|-----------|
-| 1.2.x | ✅ |
-| 1.1.x | ❌ please upgrade to 1.2 |
-| 1.2.0 betas, 1.1.0 betas | ❌ please upgrade to 1.2 |
-| 1.0.x | ❌ please upgrade |
+| 2.x | ✅ |
+| 1.x | ❌ please upgrade to 2.0 |
 
 ## Reporting a vulnerability
 
@@ -24,12 +22,12 @@ and you are credited unless you prefer otherwise.
 
 - Filtering runs locally; clipboard content never leaves your computer and is never logged.
 - The only network request is the optional update check (GitHub releases API).
-- The interface runs sandboxed without Node.js access, behind a strict Content Security Policy.
+- The interface has no access to the system: it only reaches the app through a short list of checked commands, behind a strict Content Security Policy.
 - A filter that takes too long is stopped and nothing is pasted (fail closed).
 
 ## Scope
 
 In scope: sensitive data leaking through the app (unfiltered paste, logs, configuration file),
-code execution through imported templates, flaws in the IPC bridge or the renderer sandbox.
+code execution through imported templates, flaws in the commands offered to the interface.
 
 Out of scope: a default filter that misses a particular format (open a regular issue or a pull request instead).
