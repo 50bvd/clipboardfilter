@@ -5,6 +5,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [2.0.0-beta.1] - 2026-12-31
+
+First public test of the 2.0, rewritten in Rust (Tauri). It is installed **next to** the 1.x as "ClipboardFilter 2" and copies your filters and settings on its first run, without changing those of the 1.x. **Quit the 1.x before starting it**: both use the same shortcut.
+
+### Changed
+- Much lighter: the Windows installer is about 3 MB, and the app no longer ships its own browser.
+- Same 112 filters and same results as the 1.x, checked on a large number of texts.
+- The paste waits until the keys of the shortcut are released.
+
+### Added
+- Updates are downloaded, verified (SHA-256) and installed from the app, on Windows, macOS, AppImage, .deb and .rpm.
+
+### Known limits
+- Windows and macOS warn at the first start: the app has no paid certificate.
+- Arch Linux: no package yet, use the AppImage.
+- Not tested yet on a real Mac, nor with the global shortcut of KDE on Wayland.
+
 ## [1.2.6-beta.1] - 2026-09-30
 
 ### Changed

@@ -25,8 +25,8 @@ case "$ID ${ID_LIKE:-}" in
     ;;
   *suse*)
     zypper -n -q install --allow-unsigned-rpm "$packages"/*.rpm
-    zypper -n search --provides --file-list WebKitWebDriver || true
-    zypper -n -q install xvfb-run xauth openbox xdotool xclip dbus-1-daemon sway wtype \
+    # The image has busybox tools, which conflict with the ones needed
+    zypper -n -q install --force-resolution webkitgtk4-minibrowser gawk xvfb-run xauth openbox xdotool xclip dbus-1-daemon sway wtype \
       wl-clipboard python3-gobject-Gdk typelib-1_0-Gtk-3_0 gnome-settings-daemon procps
     ;;
   *arch*)

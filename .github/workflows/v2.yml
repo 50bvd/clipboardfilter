@@ -3,7 +3,16 @@ name: ClipboardFilter 2.0
 # The future 2.0 (Rust and Tauri): the engine is compared with the 1.x one, the
 # app is built for the three systems (downloadable from the run, Artifacts),
 # then installed and tested on the main Linux distributions.
+#
+# "Run workflow" with "publish" releases the version of tauri.conf.json, once
+# every test has passed. A version like 2.0.0-beta.1 is a pre-release.
 on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the release when every test passes'
+        type: boolean
+        default: false
   push:
     branches: [v2-rust]
   pull_request:
@@ -14,7 +23,7 @@ permissions:
 
 concurrency:
   group: v2-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ !inputs.publish }}
 
 jobs:
   test:
@@ -110,11 +119,50 @@ jobs:
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
 
+      # Self-signed, like the 1.x: shows the publisher, but Windows does not
+      # trust it (SmartScreen still warns)
+      - name: Code signing certificate (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          PFX_BASE64: ${{ secrets.WINDOWS_SELF_SIGNED_PFX }}
+          PFX_PASSWORD: ${{ secrets.WINDOWS_SELF_SIGNED_PFX_PASSWORD }}
+        run: |
+          if ($env:PFX_BASE64) {
+            $pfx = Join-Path $env:RUNNER_TEMP 'codesign.pfx'
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:PFX_BASE64))
+            $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My `
+              -Password (ConvertTo-SecureString $env:PFX_PASSWORD -AsPlainText -Force)
+            Remove-Item $pfx
+          } else {
+            Write-Host '::notice::No WINDOWS_SELF_SIGNED_PFX secret: using a certificate generated for this run'
+            $cert = New-SelfSignedCertificate -Type CodeSigningCert `
+              -Subject 'CN=Loup LIGNON KRASNIQI, O=ClipboardFilter, C=FR' `
+              -KeyAlgorithm RSA -KeyLength 3072 -HashAlgorithm SHA256 `
+              -NotAfter (Get-Date).AddYears(3) -CertStoreLocation Cert:\CurrentUser\My
+          }
+          $config = @{ bundle = @{ windows = @{ certificateThumbprint = $cert.Thumbprint; digestAlgorithm = 'sha256'; timestampUrl = 'http://timestamp.digicert.com' } } }
+          $file = Join-Path $env:RUNNER_TEMP 'signing.json'
+          [IO.File]::WriteAllText($file, ($config | ConvertTo-Json -Depth 5))
+          "SIGNING=--config $($file -replace '\\', '/')" >> $env:GITHUB_ENV
+
       - name: Build the app
         working-directory: crates/app
+        shell: bash
         run: |
           mkdir ui
-          npx tauri build ${{ matrix.args }}
+          npx tauri build ${{ matrix.args }} $SIGNING
+
+      - name: Check the signatures (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $files = @('target/release/clipboardfilter2.exe') + (Get-Item target/release/bundle/nsis/*-setup.exe).FullName
+          foreach ($file in $files) {
+            $signature = Get-AuthenticodeSignature $file
+            Write-Host "$file $($signature.Status) $($signature.SignerCertificate.Subject)"
+            if ($signature.Status -in 'NotSigned', 'HashMismatch') { exit 1 }
+          }
 
       # The app looks for these names when it updates itself (installer.rs)
       - name: Collect the installers
@@ -176,6 +224,7 @@ jobs:
       matrix:
         image: ['ubuntu:22.04', 'ubuntu:24.04', 'ubuntu:rolling', 'debian:12', 'debian:13', 'linuxmintd/mint22-amd64', 'fedora:latest', 'opensuse/tumbleweed', 'archlinux:latest']
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     container:
       image: ${{ matrix.image }}
       options: --init --shm-size=1g
@@ -210,6 +259,8 @@ jobs:
         env:
           HOME: /root
           E2E_PYTHON: /usr/bin/python3
+          # Their WebKitWebDriver never answers
+          E2E_NO_DRIVER: ${{ contains(fromJSON('["ubuntu:22.04", "debian:12"]'), matrix.image) && '1' || '' }}
         run: |
           mkdir -p shots
           dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' node scripts/e2e-linux.js /usr/bin/clipboardfilter2 shots
@@ -217,9 +268,11 @@ jobs:
       - name: Test on Wayland
         if: ${{ !cancelled() }}
         env:
-          HOME: /root
+          HOME: /home/tester
           E2E_PYTHON: /usr/bin/python3
-        run: dbus-run-session -- node scripts/e2e-wayland.js /usr/bin/clipboardfilter2
+        run: | # Old versions of sway refuse to run as root
+          useradd -m tester
+          runuser -u tester -- dbus-run-session -- "$(command -v node)" scripts/e2e-wayland.js /usr/bin/clipboardfilter2
 
       - name: Artifact name
         if: failure()
@@ -231,3 +284,55 @@ jobs:
           name: screenshots-${{ env.NAME }}
           path: shots/
           retention-days: 7
+
+  release:
+    name: Publish GitHub release
+    needs: [test, build, distributions]
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write     # Sigstore signing of the provenance attestations
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: ClipboardFilter2-*
+          merge-multiple: true
+          path: artifacts
+
+      # The description is the section of CHANGELOG.md, also shown by the app
+      - name: Version and release notes
+        id: version
+        run: |
+          version=$(node -p "require('./crates/app/tauri.conf.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          awk -v v="$version" '
+            /^## \[/ { if (found) exit; if (index($0, "## [" v "]") == 1) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          grep -q '[^[:space:]]' release-notes.md || { echo "::error::No CHANGELOG.md section for $version"; exit 1; }
+          for file in x64-setup.exe universal.dmg amd64.AppImage amd64.deb x86_64.rpm; do
+            test -f "artifacts/ClipboardFilter2_${version}_$file"
+          done
+
+      - name: Compute SHA-256 checksums
+        run: cd artifacts && sha256sum -- * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt . && cat SHA256SUMS.txt
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: 'artifacts/*'
+
+      - uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          files: artifacts/*
+          prerelease: ${{ contains(steps.version.outputs.version, '-') }}
+          make_latest: ${{ !contains(steps.version.outputs.version, '-') }}
+          body_path: release-notes.md

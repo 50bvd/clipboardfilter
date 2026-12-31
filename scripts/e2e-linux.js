@@ -49,7 +49,8 @@ async function driver(method, url, body) {
         const text = Buffer.concat(parts).toString();
         try { resolve({ ok: response.statusCode === 200, value: JSON.parse(text).value }); } catch { reject(new Error(`${url}: ${response.statusCode} ${text}`)); }
       });
-    }).on('error', e => reject(new Error(`${url}: ${e.message}`))).end(data);
+    }).on('error', e => reject(new Error(`${url}: ${e.message}`)))
+      .setTimeout(30000, function () { this.destroy(new Error('no answer')); }).end(data);
   });
   if (!ok) throw new Error(`${url}: ${JSON.stringify(value).slice(0, 500)}`);
   return value;
@@ -60,8 +61,9 @@ async function screenshot(name) {
   if (shots) fs.writeFileSync(path.join(shots, `${name}.png`), Buffer.from(await driver('GET', '/screenshot'), 'base64'));
 }
 
-/** Some distributions have no WebKitWebDriver: the page is then not checked. */
-const hasDriver = (process.env.PATH || '').split(':').some(d => fs.existsSync(path.join(d, 'WebKitWebDriver')));
+/** Some distributions have no WebKitWebDriver, or one that never answers
+ * (E2E_NO_DRIVER): the page is then not checked. */
+const hasDriver = !process.env.E2E_NO_DRIVER && (process.env.PATH || '').split(':').some(d => fs.existsSync(path.join(d, 'WebKitWebDriver')));
 
 const steps = [];
 const step = (name, action) => steps.push([name, action]);
@@ -81,6 +83,7 @@ step('starts and copies the 1.x configuration', async () => {
     start(binary, []);
     await until('window', () => run('xdotool', ['search', '--name', '^ClipboardFilter$']));
     await sleep(3000);
+    if (shots) try { run('import', ['-window', 'root', path.join(shots, 'window.png')]); } catch { /* no ImageMagick */ }
     assert.equal(JSON.parse(fs.readFileSync(config, 'utf-8')).filters.length, 113);
     return;
   }
