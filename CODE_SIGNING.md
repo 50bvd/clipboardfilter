@@ -1,53 +1,20 @@
-# Code signing (SignPath Foundation)
+# Code signing
 
-ClipboardFilter's Windows installer can be **code‑signed for free** through the
-[SignPath Foundation](https://signpath.org/) program, which issues a
-publicly‑trusted certificate to qualifying **open‑source** projects. A signed
-installer shows the real publisher name in the UAC prompt and stops the
-"Unknown publisher" warning; combined with download reputation it clears
-SmartScreen over time.
+## Today
 
-The release workflow (`.github/workflows/release.yml`) already contains the
-signing steps. They stay **disabled until the secrets below exist**, so nothing
-breaks before onboarding is complete: Windows release/tag builds are published
-unsigned until then.
+The Windows installer and the app are signed by the *Build & Release* workflow with a self-signed certificate in the maintainer's name. It proves that the files were not modified, but Windows does not know this certificate: SmartScreen may still warn.
 
-## One‑time setup
+A certificate is generated for each run. To always use the same one, add two secrets to the repository (**Settings › Secrets and variables › Actions**):
 
-1. **Apply to SignPath Foundation** for OSS signing:
-   <https://signpath.org/apply> (or <https://about.signpath.io/product/open-source>).
-   Use this repository's URL. Approval is manual and can take a few days.
+- `WINDOWS_SELF_SIGNED_PFX`: the `.pfx` file, in base64;
+- `WINDOWS_SELF_SIGNED_PFX_PASSWORD`: its password.
 
-2. Once approved, in the SignPath web console:
-   - Note your **Organization ID** (a GUID).
-   - Install the **SignPath GitHub App** on `50bvd/clipboardfilter`.
-   - Create a **Project** — suggested slug: `clipboardfilter`.
-   - Add an **Artifact Configuration** that signs the NSIS installer produced by
-     electron‑builder **and the nested `.exe` files inside it** (recursive PE
-     signing). Point it at the `release/*.exe` produced by the build.
-   - Create a **Signing Policy** — suggested slug: `release-signing` — backed by
-     the Foundation certificate.
-   - Create a CI **API token** for the GitHub integration.
+macOS files have an ad-hoc signature. Apple's notarization is a separate, paid service.
 
-3. In the GitHub repo (**Settings → Secrets and variables → Actions**):
-   - **Secret** `SIGNPATH_API_TOKEN` = the SignPath CI token.
-   - **Variable** `SIGNPATH_ORGANIZATION_ID` = your Organization ID.
-   - *(optional variables, only if you used different slugs)*
-     `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`.
+## SignPath Foundation
 
-That's it. The next tag build (`vX.Y.Z`) or an "Actions → Build & Release → Run
-workflow" with a tag will submit the Windows installer to SignPath, wait for the
-signed result, and publish the **signed** installer.
+[SignPath Foundation](https://signpath.org/) signs open-source projects for free, with a certificate that Windows trusts. The application of this project is waiting for an answer. Once it is accepted:
 
-## Notes / limits
-
-- The `signpath/github-action-submit-signing-request@v1` action is referenced by
-  its major tag. To match this repo's SHA‑pinning policy, pin it to the exact
-  commit SHA of the version you approve.
-- Signing runs **only** for Windows **tag/release** builds, not on every
-  `develop` push, to avoid consuming signing quota on pre‑production artifacts.
-- macOS notarization is a separate, paid Apple process and is **not** covered
-  here.
-- Reputation still builds gradually: a freshly signed publisher may see a
-  SmartScreen prompt until enough downloads accumulate (instant only with an EV
-  certificate, which the Foundation program does not provide).
+1. In SignPath: install its GitHub App on `50bvd/clipboardfilter`, create the project `clipboardfilter`, paste `.signpath/artifact-configuration.xml` in its artifact configuration, create the signing policy `release-signing` and an API token.
+2. In the repository: add the secret `SIGNPATH_API_TOKEN` and the variable `SIGNPATH_ORGANIZATION_ID`.
+3. In `.github/workflows/release.yml`: add the signing step (`signpath/github-action-submit-signing-request`) between the build and the release. The workflow of the 1.x had one: see `.github/workflows/release.yml` at the tag `v1.2.6-beta.1`.

@@ -1,4 +1,4 @@
-//! Translations, from the same files as the 1.x versions.
+//! Translations (`locales/`).
 
 use serde_json::Value;
 

@@ -1,4 +1,4 @@
-# <img src="assets/icon.png" alt="icon" style="width: 1em; height: 1em; vertical-align: -0.15em;"> ClipboardFilter
+# <img src="crates/app/ui/icon.png" alt="icon" style="width: 1em; height: 1em; vertical-align: -0.15em;"> ClipboardFilter
 
 [![CI](https://github.com/50bvd/clipboardfilter/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/50bvd/clipboardfilter/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/50bvd/clipboardfilter?include_prereleases&sort=semver)](https://github.com/50bvd/clipboardfilter/releases)
@@ -16,7 +16,7 @@ A secure clipboard filtering application that automatically detects and masks se
 - 🤖 **Automatic mode**: filters everything you copy, so a normal Ctrl+V is always safe
 - 🧹 **Auto-clear** of the clipboard after a configurable delay
 - 🐧 **Works on Windows, macOS and Linux** — X11 and Wayland (GNOME, KDE Plasma, Sway, Hyprland…)
-- 🛡️ **Fail-safe filtering**: runs in a background thread, slow regexes are stopped and nothing is pasted
+- 🛡️ **Fail-safe filtering**: runs in a separate process, slow regexes are stopped and nothing is pasted
 - 🧪 **Live preview** with per-filter match counts, 🔎 filter search
 - 📦 **Template system** for import/export
 - 🎨 **Auto theme detection** (Light/Dark)
@@ -135,44 +135,25 @@ Templates > Import JSON > Select file
 
 ## 🛠️ Development
 
-ClipboardFilter 2.0 is written in Rust with [Tauri](https://tauri.app/): the app is in `crates/app` and the filtering engine in `crates/filter-core`. The interface (`src/*.html`, `src/*.js`) is shared with the 1.x.
-
-```bash
-npm install
-cargo run -p clipboardfilter2        # Run the 2.0
-cargo test                           # Unit tests
-cd crates/app && mkdir -p ui && npx tauri build   # Make the installers
-```
-
-It needs [Rust](https://rustup.rs/) and Node.js, and on Linux `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`. See the [developer guide](DEVELOPER-GUIDE.md).
-
-### 1.x (Electron)
+ClipboardFilter is written in [Rust](https://rust-lang.org/) with [Tauri](https://tauri.app/): the filtering engine is in `crates/filter-core`, the app in `crates/app` and its interface (HTML, CSS, JavaScript) in `crates/app/ui`.
 
 ### Prerequisites
-- Node.js 20+ (22 recommended)
-- npm 9+
-
-### Setup
-```bash
-git clone https://github.com/50bvd/clipboardfilter.git
-cd clipboardfilter
-npm install
-```
+- [Rust](https://rustup.rs/) (stable)
+- Linux: `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`
+- Node.js 20+, only to make the installers
 
 ### Build
 ```bash
-npm run build      # Compile TypeScript
-npm start          # Run in development
-npm test           # Unit tests (filter engine, storage, ReDoS protection)
-npm run bench      # Compare the filtering speed with 1.0.0
+git clone https://github.com/50bvd/clipboardfilter.git
+cd clipboardfilter
+cargo run -p clipboardfilter2    # Run the app
+cargo test                       # Unit tests
+
+npm install
+npm run bundle                   # Make the installers (target/release/bundle)
 ```
 
-### Package
-```bash
-npm run package:win          # Windows
-npm run package:linux        # Linux (AppImage, deb, rpm, pacman)
-npm run package:mac          # macOS (x64 + arm64)
-```
+The code of the 1.x (Electron) is at the tag [`v1.2.5`](https://github.com/50bvd/clipboardfilter/tree/v1.2.5).
 
 ## 📚 Documentation
 
@@ -218,7 +199,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🙏 Acknowledgments
 
-- Built with [Tauri](https://tauri.app/) (2.0) and [Electron](https://www.electronjs.org/) (1.x)
+- Built with [Rust](https://rust-lang.org/) and [Tauri](https://tauri.app/)
 - Icons from [Lucide](https://lucide.dev/)
 
 ---

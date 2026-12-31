@@ -3,13 +3,12 @@
   SignPath artifact configuration for ClipboardFilter.
   Paste this into the SignPath project (Artifact configurations › "initial").
   The artifact is a zip produced by the "Build & Release" workflow, containing
-  the Windows installer (ClipboardFilter.Setup.<version>.exe) and the portable
-  executable (ClipboardFilter.<version>.exe) at its root.
+  the Windows installer (ClipboardFilter2_<version>_x64-setup.exe) at its root.
 -->
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
   <zip-file>
     <pe-file-set>
-      <include path="ClipboardFilter*.exe" min-matches="2" max-matches="2" />
+      <include path="ClipboardFilter2_*_x64-setup.exe" min-matches="1" max-matches="1" />
       <for-each>
         <authenticode-sign />
       </for-each>

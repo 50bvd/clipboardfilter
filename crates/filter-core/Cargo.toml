@@ -15,3 +15,6 @@ serde_json = "1"
 [[bin]]
 name = "filter-worker"
 path = "src/bin/filter-worker.rs"
+
+[dev-dependencies]
+flate2 = "1"

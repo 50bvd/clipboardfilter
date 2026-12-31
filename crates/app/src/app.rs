@@ -138,13 +138,13 @@ impl Core {
     pub fn show_main_window(self: &Arc<Self>) {
         let title = "ClipboardFilter".to_owned();
         let min = (850.0, 650.0);
-        self.show_window("main", "dist/renderer.html", title, (980.0, 720.0), min);
+        self.show_window("main", "renderer.html", title, (980.0, 720.0), min);
     }
 
     pub fn show_update_window(self: &Arc<Self>) {
         let title = self.t("updates.windowTitle");
         let min = (420.0, 460.0);
-        self.show_window("update", "dist/update.html", title, (520.0, 580.0), min);
+        self.show_window("update", "update.html", title, (520.0, 580.0), min);
     }
 
     /// The window is destroyed (not hidden): the app keeps running without the
@@ -551,7 +551,7 @@ impl Core {
             "desktop": platform::desktop(),
             "isAppImage": platform::app_image().is_some(),
             "version": env!("CARGO_PKG_VERSION"),
-            "electron": tauri::VERSION,
+            "tauri": tauri::VERSION,
             "shortcut": {
                 "accelerator": self.settings().shortcut_paste,
                 "registered": method.is_some(),

@@ -32,7 +32,7 @@ impl DefaultFilter {
     }
 }
 
-/// The filters shipped with the app, from the same file as the 1.x versions.
+/// The filters shipped with the app (`default-filters.json`).
 pub fn default_filters() -> Vec<DefaultFilter> {
     #[derive(Deserialize)]
     struct File {

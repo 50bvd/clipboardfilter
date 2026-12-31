@@ -1,4 +1,4 @@
-// Shared sample data for tests and benchmarks.
+// Sample data of the end-to-end tests.
 // All values are fake. They are assembled at runtime so that secret scanners
 // do not report the test fixtures as leaked credentials.
 const j = (...parts) => parts.join('');
@@ -30,31 +30,4 @@ const SAMPLE = [
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.'
 ].join('\n');
 
-function bigText(targetLength) {
-  let s = '';
-  while (s.length < targetLength) s += SAMPLE + '\n';
-  return s;
-}
-
-// The 1.0.0 implementation, kept as a reference for equivalence tests.
-function legacyFilter(filters, text) {
-  const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  let result = text;
-  let count = 0;
-  for (const filter of filters.filter(f => f.enabled)) {
-    let regex;
-    try {
-      regex = new RegExp(filter.useRegex ? filter.pattern : escapeRegex(filter.pattern), 'gi');
-    } catch {
-      continue;
-    }
-    const matches = result.match(regex);
-    if (matches) {
-      result = result.replace(regex, filter.replacement);
-      count += matches.length;
-    }
-  }
-  return { filtered: result, count };
-}
-
-module.exports = { SAMPLE, FAKE, bigText, legacyFilter };
+module.exports = { SAMPLE, FAKE };

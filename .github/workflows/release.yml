@@ -1,284 +1,301 @@
 name: Build & Release
 
-# - push to develop   -> pre-production builds, downloadable from the run (Artifacts)
-# - tag vX.Y.Z-beta.N -> GitHub pre-release with the installers
-# - tag vX.Y.Z        -> GitHub release with the installers
-# - "Run workflow" (Actions tab) with a tag -> same as pushing that tag,
-#   from the selected branch (no git command needed)
+# Builds the app for the three systems (downloadable from the run, Artifacts),
+# then installs and tests it, on the main Linux distributions as well.
 #
-# Windows release installers are signed through SignPath (free code signing
-# for open source, certificate by SignPath Foundation) when the
-# SIGNPATH_API_TOKEN secret and the SIGNPATH_ORGANIZATION_ID variable are set.
-# Until then, Windows executables are signed with a self-signed certificate
-# in the maintainer's name (WINDOWS_SELF_SIGNED_PFX / _PASSWORD secrets, or a
-# certificate generated for the run). It shows the publisher and proves the
-# files were not modified, but Windows does not trust it (SmartScreen still warns).
+# "Run workflow" with "publish" releases the version of tauri.conf.json, once
+# every test has passed. A version like 2.0.0-beta.1 is a pre-release.
 on:
-  push:
-    branches: [develop]
-    tags: ['v1.*'] # The 2.0 is released by v2.yml
   workflow_dispatch:
     inputs:
-      tag:
-        description: 'Version to publish, e.g. v1.2.0 or v1.2.0-beta.1 (must match package.json). Leave empty to only build.'
-        required: false
-        default: ''
+      publish:
+        description: 'Publish the release when every test passes'
+        type: boolean
+        default: false
+  push:
+    branches: [main, develop]
+    paths: &paths ['crates/**', 'Cargo.*', 'default-filters.json', 'locales/**', 'package*.json', 'scripts/**', '.github/workflows/release.yml']
+  pull_request:
+    paths: *paths
 
 permissions:
   contents: read
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ !inputs.publish }}
 
 jobs:
+  # Pull requests and pushes already run it by themselves
+  test:
+    name: Tests
+    if: ${{ inputs.publish }}
+    uses: ./.github/workflows/ci.yml
+
   build:
     name: Build (${{ matrix.platform }})
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            platform: linux
-          - os: windows-latest
-            platform: windows
-          - os: macos-latest
-            platform: mac
+          # The oldest supported distribution: newer ones run the same files
+          - { platform: linux, os: ubuntu-22.04, args: '--bundles deb,rpm,appimage' }
+          - { platform: windows, os: windows-latest, args: '--bundles nsis' }
+          - { platform: mac, os: macos-latest, args: '--bundles app,dmg --target universal-apple-darwin' }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Check the requested version
-        if: inputs.tag != ''
-        shell: bash
-        env:
-          TAG: ${{ inputs.tag }}
-        run: |
-          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
-            echo "::error::Invalid tag '$TAG' (expected vX.Y.Z or vX.Y.Z-beta.N)"; exit 1
-          fi
-          VERSION="v$(node -p "require('./package.json').version")"
-          if [[ "$TAG" != "$VERSION" ]]; then
-            echo "::error::Tag $TAG does not match package.json version $VERSION"; exit 1
-          fi
-
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '22'
           cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
 
-      - name: Build and test
-        run: npm test
-
-      - name: Install packaging tools (Linux)
+      - name: Libraries (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y rpm libarchive-tools
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libfuse2
 
-      - name: Self-signed code signing certificate (Windows)
-        if: matrix.platform == 'windows'
+      - name: Second architecture (Mac)
+        if: runner.os == 'macOS'
+        run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Self-signed: shows the publisher, but Windows does not
+      # trust it (SmartScreen still warns)
+      - name: Code signing certificate (Windows)
+        if: runner.os == 'Windows'
         shell: pwsh
         env:
           PFX_BASE64: ${{ secrets.WINDOWS_SELF_SIGNED_PFX }}
           PFX_PASSWORD: ${{ secrets.WINDOWS_SELF_SIGNED_PFX_PASSWORD }}
-          # SignPath signs releases only: other builds keep the self-signed signature
-          USE_SIGNPATH: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' && (startsWith(github.ref, 'refs/tags/v') || inputs.tag != '') }}
         run: |
-          if ($env:USE_SIGNPATH -eq 'true') { Write-Host 'SignPath is configured: no self-signing'; exit 0 }
-          $pfx = Join-Path $env:RUNNER_TEMP 'codesign.pfx'
           if ($env:PFX_BASE64) {
+            $pfx = Join-Path $env:RUNNER_TEMP 'codesign.pfx'
             [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:PFX_BASE64))
-            $password = $env:PFX_PASSWORD
+            $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My `
+              -Password (ConvertTo-SecureString $env:PFX_PASSWORD -AsPlainText -Force)
+            Remove-Item $pfx
           } else {
             Write-Host '::notice::No WINDOWS_SELF_SIGNED_PFX secret: using a certificate generated for this run'
-            $password = [guid]::NewGuid().ToString('N')
-            Write-Host "::add-mask::$password"
             $cert = New-SelfSignedCertificate -Type CodeSigningCert `
               -Subject 'CN=Loup LIGNON KRASNIQI, O=ClipboardFilter, C=FR' `
               -KeyAlgorithm RSA -KeyLength 3072 -HashAlgorithm SHA256 `
               -NotAfter (Get-Date).AddYears(3) -CertStoreLocation Cert:\CurrentUser\My
-            Export-PfxCertificate -Cert $cert -FilePath $pfx `
-              -Password (ConvertTo-SecureString $password -AsPlainText -Force) | Out-Null
           }
-          # Public part of the certificate, published with the release
-          $c = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($pfx, $password)
-          [IO.File]::WriteAllBytes((Join-Path $env:RUNNER_TEMP 'ClipboardFilter-codesign.cer'), $c.Export('Cert'))
-          Write-Host "Signing with $($c.Subject) ($($c.Thumbprint))"
-          "CSC_LINK=$pfx" >> $env:GITHUB_ENV
-          "CSC_KEY_PASSWORD=$password" >> $env:GITHUB_ENV
+          $config = @{ bundle = @{ windows = @{ certificateThumbprint = $cert.Thumbprint; digestAlgorithm = 'sha256'; timestampUrl = 'http://timestamp.digicert.com' } } }
+          $file = Join-Path $env:RUNNER_TEMP 'signing.json'
+          [IO.File]::WriteAllText($file, ($config | ConvertTo-Json -Depth 5))
+          "SIGNING=--config $($file -replace '\\', '/')" >> $env:GITHUB_ENV
 
-      - name: Package
+      - name: Build the app
+        working-directory: crates/app
         shell: bash
         run: |
-          case "${{ matrix.platform }}" in
-            linux)   npm run package:linux -- --publish never ;;
-            windows) npm run package:win -- --publish never ;;
-            mac)     npm run package:mac -- --publish never ;;
-          esac
+          npx tauri build ${{ matrix.args }} $SIGNING
 
-      - name: Add the self-signed certificate to the release files (Windows)
-        if: matrix.platform == 'windows'
+      # The app looks for these names when it updates itself (installer.rs)
+      - name: Collect the installers
         shell: bash
         run: |
-          if [[ -f "$RUNNER_TEMP/ClipboardFilter-codesign.cer" ]]; then
-            cp "$RUNNER_TEMP/ClipboardFilter-codesign.cer" release/
+          version=$(node -p "require('./crates/app/tauri.conf.json').version")
+          mkdir out
+          collect() {
+            find target -path '*/release/bundle/*' -type f -name "ClipboardFilter 2$1" -exec cp {} "out/ClipboardFilter2_${version}_$2" \;
+          }
+          collect '*.deb' amd64.deb
+          collect '*.rpm' x86_64.rpm
+          collect '*.AppImage' amd64.AppImage
+          collect '*-setup.exe' x64-setup.exe
+          collect '*.dmg' universal.dmg
+          ls -l out
+          if [ -f out/*.AppImage ]; then # Really the app, with its libraries
+            (cd "$RUNNER_TEMP" && "$OLDPWD"/out/*.AppImage --appimage-extract > /dev/null && test -x squashfs-root/usr/bin/clipboardfilter2)
           fi
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          # Windows installers go through the signing job first
-          name: ClipboardFilter-${{ matrix.platform }}${{ matrix.platform == 'windows' && '-unsigned' || '' }}
-          path: |
-            release/*.exe
-            release/*.cer
-            release/*.deb
-            release/*.rpm
-            release/*.pacman
-            release/*.AppImage
-            release/*.dmg
-            release/*.zip
-          retention-days: ${{ startsWith(github.ref, 'refs/tags/') && 90 || 14 }}
+          name: ClipboardFilter2-${{ matrix.platform }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
 
-  sign-windows:
-    name: Sign (windows)
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read # lets SignPath download the artifact to sign
-    steps:
-      - name: Decide whether to sign
-        id: cfg
-        env:
-          HAS_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
-          IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.tag != '' }}
+      - name: Install and run the app (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          if [[ "$HAS_TOKEN" == "true" && "$IS_RELEASE" == "true" ]]; then
-            echo "sign=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "sign=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::No SignPath signing (not a release, or SignPath is not configured): Windows files keep the self-signed signature"
-          fi
+          $setup = (Get-Item out/*-setup.exe).FullName
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $app = Join-Path $env:LOCALAPPDATA 'ClipboardFilter 2/clipboardfilter2.exe'
+          foreach ($file in $setup, $app) {
+            $signature = Get-AuthenticodeSignature $file
+            Write-Host "$file $($signature.Status) $($signature.SignerCertificate.Subject)"
+            if ($signature.Status -in 'NotSigned', 'HashMismatch') { exit 1 }
+          }
+          node scripts/e2e-desktop.js $app
+          if ($LASTEXITCODE) { exit 1 }
+
+          # What the app does to update itself: the installer closes and restarts it
+          Get-Process clipboardfilter2 -ErrorAction SilentlyContinue | Stop-Process -Force
+          $before = Start-Process $app -ArgumentList '--hidden' -PassThru
+          Start-Sleep 5
+          Start-Process $setup -ArgumentList '/P', '/R', '/UPDATE'
+          foreach ($i in 1..60) {
+            Start-Sleep 1
+            $new = Get-Process clipboardfilter2 -ErrorAction SilentlyContinue | Where-Object { $_.StartTime -gt $before.StartTime.AddSeconds(5) }
+            if ($before.HasExited -and $new) { Write-Host 'ok   the installer updates and restarts the app'; exit 0 }
+          }
+          Write-Host 'FAIL the app did not restart'
+          Get-Process | Where-Object { $_.Name -match 'clipboard|setup' } | Format-Table Id, Name, StartTime
+          exit 1
+
+      - name: Run the app (Mac)
+        if: runner.os == 'macOS'
+        run: node scripts/e2e-desktop.js "target/universal-apple-darwin/release/bundle/macos/ClipboardFilter 2.app/Contents/MacOS/clipboardfilter2"
+
+  distributions:
+    name: ${{ matrix.image }}
+    needs: build
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:22.04', 'ubuntu:24.04', 'ubuntu:rolling', 'debian:12', 'debian:13', 'linuxmintd/mint22-amd64', 'fedora:latest', 'opensuse/tumbleweed', 'archlinux:latest']
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: ${{ matrix.image }}
+      options: --init --shm-size=1g
+      env: # Not set by every image
+        PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    steps:
+      - name: Tools of the actions
+        run: |
+          if command -v apt-get; then apt-get update -q && apt-get install -y -q git ca-certificates xz-utils
+          elif command -v dnf; then dnf install -y -q git tar xz
+          elif command -v zypper; then zypper -n -q install git tar gzip xz
+          else pacman -Syu --noconfirm -q git tar xz; fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
 
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: ClipboardFilter-windows-unsigned
-          path: unsigned
+          name: ClipboardFilter2-linux
+          path: packages
 
-      - name: Upload the installers to sign
-        if: steps.cfg.outputs.sign == 'true'
-        id: to-sign
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: ClipboardFilter-windows-to-sign
-          path: unsigned/*.exe
-          if-no-files-found: error
-          retention-days: 1
+      - name: Install the package
+        run: scripts/e2e-setup.sh "$PWD/packages"
 
-      - name: Sign with SignPath
-        if: steps.cfg.outputs.sign == 'true'
-        uses: signpath/github-action-submit-signing-request@f6d04783b4569d051e0c80105fe66e82819d0092 # v3.0
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'clipboardfilter' }}
-          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
-          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'initial' }}
-          github-artifact-id: ${{ steps.to-sign.outputs.artifact-id }}
-          wait-for-completion: true
-          # Release signing is approved manually in SignPath
-          wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: signed
+      - name: Test on X11
+        env:
+          HOME: /root
+          E2E_PYTHON: /usr/bin/python3
+          # Their WebKitWebDriver never answers
+          E2E_NO_DRIVER: ${{ contains(fromJSON('["ubuntu:22.04", "debian:12"]'), matrix.image) && '1' || '' }}
+        run: |
+          mkdir -p shots
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' node scripts/e2e-linux.js /usr/bin/clipboardfilter2 shots
 
-      - name: Keep the unsigned installers
-        if: steps.cfg.outputs.sign != 'true'
-        run: mkdir -p signed && cp unsigned/* signed/
+      - name: Test the AppImage
+        if: ${{ !cancelled() }}
+        env:
+          HOME: /root
+          E2E_PYTHON: /usr/bin/python3
+          E2E_NO_DRIVER: '1'
+        run: | # Extracted: containers cannot mount it
+          mkdir -p shots appimage
+          file=$(ls "$PWD"/packages/*.AppImage)
+          chmod +x "$file"
+          (cd appimage && "$file" --appimage-extract > /dev/null)
+          export APPDIR="$PWD/appimage/squashfs-root"
+          export APPIMAGE="$APPDIR/AppRun"
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' node scripts/e2e-linux.js "$APPIMAGE" shots
+
+      - name: Test on Wayland
+        if: ${{ !cancelled() }}
+        env:
+          HOME: /home/tester
+          E2E_PYTHON: /usr/bin/python3
+        run: | # Old versions of sway refuse to run as root
+          useradd -m tester
+          runuser -u tester -- dbus-run-session -- "$(command -v node)" scripts/e2e-wayland.js /usr/bin/clipboardfilter2
+
+      - name: Artifact name
+        if: failure()
+        run: echo "NAME=$(echo '${{ matrix.image }}' | tr '/:' '--')" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: failure()
         with:
-          name: ClipboardFilter-windows
-          path: signed/*
-          if-no-files-found: error
-          retention-days: ${{ startsWith(github.ref, 'refs/tags/') && 90 || 14 }}
+          name: screenshots-${{ env.NAME }}
+          path: shots/
+          retention-days: 7
 
   release:
     name: Publish GitHub release
-    needs: [build, sign-windows]
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
+    needs: [test, build, distributions]
+    if: ${{ inputs.publish }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
       id-token: write     # Sigstore signing of the provenance attestations
       attestations: write
     steps:
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          path: artifacts
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: CHANGELOG.md
-          sparse-checkout-cone-mode: false
-          path: repo
 
-      # The release description is the version's section of CHANGELOG.md
-      # (also shown in the app's update window)
-      - name: Release notes
-        id: notes
-        env:
-          TAG: ${{ inputs.tag || github.ref_name }}
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: ClipboardFilter2-*
+          merge-multiple: true
+          path: artifacts
+
+      # The description is the section of CHANGELOG.md, also shown by the app
+      - name: Version and release notes
+        id: version
         run: |
-          VERSION="${TAG#v}"
-          awk -v v="$VERSION" '
+          version=$(node -p "require('./crates/app/tauri.conf.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          awk -v v="$version" '
             /^## \[/ { if (found) exit; if (index($0, "## [" v "]") == 1) { found = 1; next } }
-            /^\[[^]]+\]: / { if (found) exit }
             found { print }
-          ' repo/CHANGELOG.md > release-notes.md
-          if grep -q '[^[:space:]]' release-notes.md; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::No CHANGELOG.md section for $VERSION: using generated release notes"
-          fi
-          cat release-notes.md
-
-      - name: Keep only the final installers
-        run: rm -rf artifacts/*-unsigned artifacts/*-to-sign
-
-      # GitHub replaces spaces with dots in uploaded file names: rename the
-      # files first so that SHA256SUMS.txt lists the names users download
-      - name: Use the published file names
-        run: |
-          find artifacts -type f -name '* *' | while IFS= read -r f; do
-            mv "$f" "$(dirname "$f")/$(basename "$f" | tr ' ' '.')"
+          ' CHANGELOG.md > release-notes.md
+          grep -q '[^[:space:]]' release-notes.md || { echo "::error::No CHANGELOG.md section for $version"; exit 1; }
+          for file in x64-setup.exe universal.dmg amd64.AppImage amd64.deb x86_64.rpm; do
+            test -f "artifacts/ClipboardFilter2_${version}_$file"
           done
 
       - name: Compute SHA-256 checksums
-        run: |
-          find artifacts -type f -exec sha256sum {} + \
-            | sed -E 's#  artifacts/[^/]+/#  #' | sort -k2 > SHA256SUMS.txt
-          cat SHA256SUMS.txt
-          mv SHA256SUMS.txt artifacts/
+        run: cd artifacts && sha256sum -- * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt . && cat SHA256SUMS.txt
 
-      # Signed statement (Sigstore) that each file was built by this repository's
-      # workflow from this exact commit. Verify with:
-      #   gh attestation verify <file> --repo 50bvd/clipboardfilter
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: 'artifacts/**/*'
+          subject-path: 'artifacts/*'
 
       - uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
-          tag_name: ${{ inputs.tag || github.ref_name }}
+          tag_name: v${{ steps.version.outputs.version }}
           target_commitish: ${{ github.sha }}
-          files: artifacts/**/*
-          prerelease: ${{ contains(inputs.tag || github.ref_name, '-') }}
-          body_path: ${{ steps.notes.outputs.found == 'true' && 'release-notes.md' || '' }}
-          generate_release_notes: ${{ steps.notes.outputs.found != 'true' }}
+          files: artifacts/*
+          prerelease: ${{ contains(steps.version.outputs.version, '-') }}
+          make_latest: ${{ !contains(steps.version.outputs.version, '-') }}
+          body_path: release-notes.md
