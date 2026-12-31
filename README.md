@@ -1,4 +1,4 @@
-# <img src="assets/icon.png" alt="icon" style="width: 1em; height: 1em; vertical-align: -0.15em;"> ClipboardFilter
+# <img src="crates/app/ui/icon.png" alt="icon" style="width: 1em; height: 1em; vertical-align: -0.15em;"> ClipboardFilter
 
 [![CI](https://github.com/50bvd/clipboardfilter/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/50bvd/clipboardfilter/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/50bvd/clipboardfilter?include_prereleases&sort=semver)](https://github.com/50bvd/clipboardfilter/releases)
@@ -16,7 +16,7 @@ A secure clipboard filtering application that automatically detects and masks se
 - 🤖 **Automatic mode**: filters everything you copy, so a normal Ctrl+V is always safe
 - 🧹 **Auto-clear** of the clipboard after a configurable delay
 - 🐧 **Works on Windows, macOS and Linux** — X11 and Wayland (GNOME, KDE Plasma, Sway, Hyprland…)
-- 🛡️ **Fail-safe filtering**: runs in a background thread, slow regexes are stopped and nothing is pasted
+- 🛡️ **Fail-safe filtering**: runs in a separate process, slow regexes are stopped and nothing is pasted
 - 🧪 **Live preview** with per-filter match counts, 🔎 filter search
 - 📦 **Template system** for import/export
 - 🎨 **Auto theme detection** (Light/Dark)
@@ -27,13 +27,14 @@ A secure clipboard filtering application that automatically detects and masks se
 
 Get the latest version on the [releases page](https://github.com/50bvd/clipboardfilter/releases/latest), or directly:
 
-- **Windows**: [installer](<https://github.com/50bvd/clipboardfilter/releases/download/v1.2.5/ClipboardFilter.Setup.1.2.5.exe>) · [portable](<https://github.com/50bvd/clipboardfilter/releases/download/v1.2.5/ClipboardFilter.1.2.5.exe>)
-- **macOS**: [Apple Silicon (arm64)](<https://github.com/50bvd/clipboardfilter/releases/download/v1.2.5/ClipboardFilter-1.2.5-arm64.dmg>) · [Intel (x64)](<https://github.com/50bvd/clipboardfilter/releases/download/v1.2.5/ClipboardFilter-1.2.5.dmg>)
+- **Windows**: [installer](<https://github.com/50bvd/clipboardfilter/releases/download/v2.0.0/ClipboardFilter2_2.0.0_x64-setup.exe>)
+- **macOS** (Apple Silicon and Intel): [.dmg](<https://github.com/50bvd/clipboardfilter/releases/download/v2.0.0/ClipboardFilter2_2.0.0_universal.dmg>)
 - **Linux**:
-  - [AppImage](<https://github.com/50bvd/clipboardfilter/releases/download/v1.2.5/ClipboardFilter-1.2.5.AppImage>) (any distribution)
-  - [.deb](<https://github.com/50bvd/clipboardfilter/releases/download/v1.2.5/clipboard-filter_1.2.5_amd64.deb>) (Debian, Ubuntu, Mint…)
-  - [.rpm](<https://github.com/50bvd/clipboardfilter/releases/download/v1.2.5/clipboard-filter-1.2.5.x86_64.rpm>) (Fedora, RHEL, openSUSE…)
-  - [.pacman](<https://github.com/50bvd/clipboardfilter/releases/download/v1.2.5/clipboard-filter-1.2.5.pacman>) (Arch, Manjaro…)
+  - [.deb](<https://github.com/50bvd/clipboardfilter/releases/download/v2.0.0/ClipboardFilter2_2.0.0_amd64.deb>) (Debian 12+, Ubuntu 22.04+, Mint…)
+  - [.rpm](<https://github.com/50bvd/clipboardfilter/releases/download/v2.0.0/ClipboardFilter2_2.0.0_x86_64.rpm>) (Fedora, openSUSE…)
+  - [AppImage](<https://github.com/50bvd/clipboardfilter/releases/download/v2.0.0/ClipboardFilter2_2.0.0_amd64.AppImage>) (Arch and other distributions)
+
+**Coming from the 1.x?** The 2.0 is a rewrite in Rust, much lighter, with the same filters. It is installed next to the 1.x as "ClipboardFilter 2" and copies your filters and settings on its first run. Quit the 1.x before starting it (both use the same shortcut), then uninstall the 1.x when you are happy with the new one. The [1.2.5](https://github.com/50bvd/clipboardfilter/releases/tag/v1.2.5) stays available.
 
 When a new version is available, ClipboardFilter opens an update window: one click downloads it, checks it against the release's `SHA256SUMS.txt` and installs it, then the app restarts (Settings › Updates).
 
@@ -43,47 +44,47 @@ Every release file is built by GitHub Actions from this repository and comes wit
 
 ```bash
 # Proves the file was built by this repository's release workflow
-gh attestation verify ClipboardFilter-1.2.5.AppImage --repo 50bvd/clipboardfilter
+gh attestation verify ClipboardFilter2_2.0.0_amd64.AppImage --repo 50bvd/clipboardfilter
 
 # Checks the file was not corrupted or modified
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-On Windows (PowerShell): `Get-FileHash .\ClipboardFilter.Setup.1.2.5.exe` and compare with `SHA256SUMS.txt`.
+On Windows (PowerShell): `Get-FileHash .\ClipboardFilter2_2.0.0_x64-setup.exe` and compare with `SHA256SUMS.txt`.
 
 ## 🚀 Quick Start
 
 ### Windows
-1. Download `ClipboardFilter-Setup.exe`
-2. Run the installer
+1. Download the [installer](#-download)
+2. Run it (Windows may warn: the app has no paid certificate)
 3. Launch from Start Menu
 4. Copy sensitive text and press **Ctrl+Shift+V** to paste filtered content
 
 ### Linux
 ```bash
-# AppImage
-chmod +x ClipboardFilter-*.AppImage
-./ClipboardFilter-*.AppImage
+# Debian/Ubuntu/Mint
+sudo apt install ./ClipboardFilter2_*_amd64.deb
 
-# Debian/Ubuntu
-sudo dpkg -i clipboard-filter_*.deb
+# Fedora
+sudo dnf install ./ClipboardFilter2_*_x86_64.rpm
 
-# Fedora/RHEL
-sudo rpm -i clipboard-filter-*.rpm
+# openSUSE
+sudo zypper install --allow-unsigned-rpm ./ClipboardFilter2_*_x86_64.rpm
 
-# Arch Linux
-sudo pacman -U clipboard-filter-*.pacman
+# AppImage (Arch and others)
+chmod +x ClipboardFilter2_*_amd64.AppImage
+./ClipboardFilter2_*_amd64.AppImage
 ```
 
 **Recommended helpers:** `xdotool` (X11) or `wl-clipboard` + `ydotool`/`dotool`/`wtype` (Wayland) for automatic pasting.
 Without them, the shortcut filters the clipboard and you press Ctrl+V yourself.
-On Wayland, if the global shortcut is not supported by your desktop, bind `clipboardfilter --paste` to a custom keyboard shortcut.
+On Wayland, if the global shortcut is not supported by your desktop, bind `clipboardfilter2 --paste` to a custom keyboard shortcut.
 See the [User Guide](USER-GUIDE.md#linux) for details; Settings › *System compatibility* shows what was detected.
 
 ### macOS
-1. Download `ClipboardFilter.dmg`
+1. Download the [.dmg](#-download)
 2. Open and drag to Applications
-3. Launch ClipboardFilter
+3. Launch ClipboardFilter 2 (macOS warns the first time: the app has no paid certificate), and allow it in *Accessibility* so that it can paste
 
 ## 📖 Usage
 
@@ -134,31 +135,25 @@ Templates > Import JSON > Select file
 
 ## 🛠️ Development
 
-### Prerequisites
-- Node.js 20+ (22 recommended)
-- npm 9+
+ClipboardFilter is written in [Rust](https://rust-lang.org/) with [Tauri](https://tauri.app/): the filtering engine is in `crates/filter-core`, the app in `crates/app` and its interface (HTML, CSS, JavaScript) in `crates/app/ui`.
 
-### Setup
-```bash
-git clone https://github.com/50bvd/clipboardfilter.git
-cd clipboardfilter
-npm install
-```
+### Prerequisites
+- [Rust](https://rustup.rs/) (stable)
+- Linux: `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`
+- Node.js 20+, only to make the installers
 
 ### Build
 ```bash
-npm run build      # Compile TypeScript
-npm start          # Run in development
-npm test           # Unit tests (filter engine, storage, ReDoS protection)
-npm run bench      # Compare the filtering speed with 1.0.0
+git clone https://github.com/50bvd/clipboardfilter.git
+cd clipboardfilter
+cargo run -p clipboardfilter2    # Run the app
+cargo test                       # Unit tests
+
+npm install
+npm run bundle                   # Make the installers (target/release/bundle)
 ```
 
-### Package
-```bash
-npm run package:win          # Windows
-npm run package:linux        # Linux (AppImage, deb, rpm, pacman)
-npm run package:mac          # macOS (x64 + arm64)
-```
+The code of the 1.x (Electron) is at the tag [`v1.2.5`](https://github.com/50bvd/clipboardfilter/tree/v1.2.5).
 
 ## 📚 Documentation
 
@@ -181,7 +176,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 
 Windows releases are built by GitHub Actions from this repository and signed through SignPath. Only builds of tagged releases are signed, after manual approval.
 
-Until the SignPath signing is active, Windows executables are signed with a self-signed certificate in the maintainer's name (Loup LIGNON KRASNIQI). It proves the files were not modified since they were built, but Windows does not know this certificate, so SmartScreen may still warn. Its public part is published with each release as `ClipboardFilter-codesign.cer`.
+Until the SignPath signing is active, Windows executables are signed with a self-signed certificate in the maintainer's name (Loup LIGNON KRASNIQI). It proves the files were not modified since they were built, but Windows does not know this certificate, so SmartScreen may still warn.
 
 **Team roles**
 
@@ -204,7 +199,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🙏 Acknowledgments
 
-- Built with [Electron](https://www.electronjs.org/)
+- Built with [Rust](https://rust-lang.org/) and [Tauri](https://tauri.app/)
 - Icons from [Lucide](https://lucide.dev/)
 
 ---

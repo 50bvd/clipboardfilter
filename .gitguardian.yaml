@@ -1,8 +1,9 @@
-# GitGuardian configuration.
-# - test/ contains fake credentials on purpose (what the filters must mask)
-# - default-filters.json contains detection patterns (e.g. mysql://...), not secrets
+# GitGuardian configuration: fake credentials used by the tests, and
+# detection patterns (e.g. mysql://...), not secrets.
 version: 2
 secret:
   ignored_paths:
-    - "test/**"
+    - "crates/filter-core/tests/**"
+    - "scripts/e2e-fixtures.js"
     - "default-filters.json"
+    - "crates/app/data/default-filters-1.0.0.json"

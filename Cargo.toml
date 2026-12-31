@@ -1,0 +1,15 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+# Like release but quick to build, for the end-to-end tests
+[profile.e2e]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true

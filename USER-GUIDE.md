@@ -6,41 +6,44 @@ ClipboardFilter is an application that automatically filters your clipboard cont
 
 ## 🚀 Installation
 
+### Coming from the 1.x
+The 2.0 is installed next to the 1.x, as "ClipboardFilter 2", and copies your filters and settings on its first run. Quit the 1.x before starting it (both use the same shortcut), then uninstall the 1.x when you are happy with the new one.
+
 ### Windows
 1. Download the installer from the releases page
-2. Run `ClipboardFilter.Setup.1.2.5.exe`
+2. Run `ClipboardFilter2_2.0.0_x64-setup.exe`
 3. Follow the installation wizard
 4. The application starts automatically
 
 ### macOS
-1. Download the DMG for your Mac (`-arm64` for Apple Silicon, `-x64` for Intel)
+1. Download the DMG (the same for Apple Silicon and Intel)
 2. Open the DMG file
-3. Drag ClipboardFilter to Applications
+3. Drag ClipboardFilter 2 to Applications
 4. Launch from Applications folder
-5. The first time you use the paste shortcut, allow ClipboardFilter in **System Settings › Privacy & Security › Accessibility** (needed to send Cmd+V)
+5. The first time you use the paste shortcut, allow ClipboardFilter 2 in **System Settings › Privacy & Security › Accessibility** (needed to send Cmd+V)
 
 **Note:** macOS will warn about an unsigned app. Go to System Settings > Privacy & Security to allow it.
 
 ### Linux
-**AppImage (Universal):**
+**Debian/Ubuntu/Mint:**
 ```bash
-chmod +x ClipboardFilter-1.2.5.AppImage
-./ClipboardFilter-1.2.5.AppImage
+sudo apt install ./ClipboardFilter2_2.0.0_amd64.deb
 ```
 
-**Debian/Ubuntu:**
+**Fedora:**
 ```bash
-sudo dpkg -i clipboard-filter_1.2.5_amd64.deb
+sudo dnf install ./ClipboardFilter2_2.0.0_x86_64.rpm
 ```
 
-**Fedora/RHEL:**
+**openSUSE:**
 ```bash
-sudo rpm -i clipboard-filter-1.2.5.x86_64.rpm
+sudo zypper install --allow-unsigned-rpm ./ClipboardFilter2_2.0.0_x86_64.rpm
 ```
 
-**Arch Linux:**
+**AppImage (Arch and other distributions):**
 ```bash
-sudo pacman -U clipboard-filter-1.2.5.pacman
+chmod +x ClipboardFilter2_2.0.0_amd64.AppImage
+./ClipboardFilter2_2.0.0_amd64.AppImage
 ```
 
 #### Optional helpers (recommended)
@@ -56,12 +59,12 @@ Settings › *System compatibility* shows what was detected on your machine.
 
 #### Wayland (GNOME / KDE Plasma)
 
-- **GNOME** (Fedora, Ubuntu, Debian…): ClipboardFilter adds its shortcut to *Settings › Keyboard › Custom Shortcuts* ("ClipboardFilter"). It works on every GNOME version; you can change it there too.
+- **GNOME** (Fedora, Ubuntu, Debian…): ClipboardFilter adds its shortcut to *Settings › Keyboard › Custom Shortcuts* ("ClipboardFilter 2"). It works on every GNOME version; you can change it there too.
 - **KDE Plasma** and other desktops: the global shortcut goes through the desktop portal (KDE Plasma 5.27+).
 - If your desktop does not support it (older GNOME, AppImage without installed `.desktop` file…), create a **custom keyboard shortcut** in your desktop settings that runs:
   ```bash
-  clipboardfilter --paste            # filter the clipboard, then paste
-  clipboardfilter --filter-clipboard # only filter the clipboard
+  clipboardfilter2 --paste            # filter the clipboard, then paste
+  clipboardfilter2 --filter-clipboard # only filter the clipboard
   ```
   (for an AppImage use its full path). The running instance handles the command instantly.
 - **Automatic mode** (filter everything that is copied) needs `wl-clipboard` and a compositor supporting the data-control protocol (KDE Plasma, Sway, Hyprland…). It is limited on GNOME.
@@ -76,6 +79,7 @@ Settings › *System compatibility* shows what was detected on your machine.
 | `--toggle-auto` | Toggle automatic mode |
 | `--show` | Open the configuration window |
 | `--hidden` | Start in the background (used by auto-start) |
+| `--quit` | Close the running app |
 
 ## ⚡ Quick Start
 
@@ -162,10 +166,9 @@ Import/export filter packs.
 #### Updates
 - **Check for updates automatically**: once at startup and then twice a day, ClipboardFilter asks GitHub whether a newer version exists. If there is one, the update window opens.
 - **Update window**: shows the new version and what changed. **Download and install** downloads the file matching your installation, checks its SHA-256 fingerprint against the release's `SHA256SUMS.txt`, installs it and restarts ClipboardFilter. **Skip this version** stops the window from opening again for that version.
-  - Windows installer: silent update of the installed version.
-  - Windows portable: the new `.exe` is saved next to the current one and started.
+  - Windows: silent update of the installed version.
   - AppImage: the AppImage file is replaced (same file name).
-  - `.deb` / `.rpm` / `.pacman`: installed with your package manager after the system password prompt (needs `pkexec`, installed on most desktops).
+  - `.deb` / `.rpm`: installed with your package manager after the system password prompt (needs `pkexec`, installed on most desktops).
   - macOS: the application in the Applications folder is replaced.
   - If the app cannot update itself, the window offers the download page instead.
 - **Versions to follow**: stable versions only, or stable and beta versions ("Automatic" follows betas when you are using a beta).
@@ -279,29 +282,29 @@ To change:
 
 ### Do filters slow down my system?
 - No: the 112 default filters process a typical clipboard in well under a millisecond
-- Filtering runs in a background thread; a badly written custom regular expression is stopped after 3 seconds and **nothing is pasted** (fail-safe)
+- Filtering runs in a separate process; a badly written custom regular expression is stopped after 3 seconds and **nothing is pasted** (fail-safe)
 
 ### The shortcut does nothing on Linux
 - Open Settings › *System compatibility*
-- On Wayland, bind `clipboardfilter --paste` to a custom shortcut in your desktop settings (see Installation › Linux)
+- On Wayland, bind `clipboardfilter2 --paste` to a custom shortcut in your desktop settings (see Installation › Linux)
 - Install a paste helper (`xdotool` on X11, `ydotool`/`dotool`/`wtype` on Wayland) or just press Ctrl+V after the shortcut
 
 ### How do I uninstall?
 **Windows:**
 - Settings > Apps
-- Search "ClipboardFilter"
+- Search "ClipboardFilter 2"
 - Click Uninstall
 
 **macOS:**
-- Drag ClipboardFilter from Applications to Trash
+- Drag ClipboardFilter 2 from Applications to Trash
 
 **Linux:**
 ```bash
 # Debian/Ubuntu
-sudo apt remove clipboard-filter
+sudo apt remove clipboard-filter-2
 
-# Fedora/RHEL
-sudo rpm -e clipboard-filter
+# Fedora, openSUSE
+sudo rpm -e clipboard-filter-2
 ```
 
 ## 🆘 Support
@@ -321,5 +324,5 @@ ClipboardFilter is open-source software under the MIT License.
 
 ---
 
-**Version:** 1.2.5  
-**Last updated:** September 2026
+**Version:** 2.0.0  
+**Last updated:** December 2026

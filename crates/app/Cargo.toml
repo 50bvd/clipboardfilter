@@ -1,0 +1,47 @@
+[package]
+name = "clipboardfilter2"
+version = "2.0.0"
+edition = "2024"
+license-file = "../../LICENSE"
+description = "Filters secrets and personal data out of your clipboard before you paste them"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+arboard = { version = "3.7", default-features = false }
+filter-core = { path = "../filter-core" }
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sys-locale = "0.3"
+tauri = { version = "2.13", features = ["tray-icon", "image-png"] }
+tauri-plugin-autostart = "2.7"
+tauri-plugin-dialog = "2.9"
+tauri-plugin-global-shortcut = "2.4"
+tauri-plugin-notification = "2.8"
+tauri-plugin-opener = "2.7"
+tauri-plugin-single-instance = "2.5"
+ureq = { version = "3.6", features = ["json", "platform-verifier"] }
+uuid = { version = "1", features = ["v4"] }
+
+[features]
+# Lets the end-to-end tests give the address of a fake GitHub
+test-server = []
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ashpd = { version = "0.14", default-features = false, features = ["tokio", "global_shortcuts"] }
+futures-util = "0.3"
+tokio = { version = "1", features = ["time"] }
+x11rb = "0.13"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_System_DataExchange",
+  "Win32_UI_Input_KeyboardAndMouse",
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"

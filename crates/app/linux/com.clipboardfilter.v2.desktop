@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=ClipboardFilter 2
+Exec=clipboardfilter2
+Icon=clipboardfilter2
+Comment=Lets the desktop identify the app for its global shortcut
+NoDisplay=true

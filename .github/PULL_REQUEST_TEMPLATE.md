@@ -20,7 +20,7 @@
 ## Checklist
 
 - [ ] The pull request targets `develop` (not `main`)
-- [ ] `npm test` passes
+- [ ] `cargo fmt --check`, `cargo clippy` and `cargo test` pass
 - [ ] New UI text is added to every file in `locales/`
 - [ ] New default filters were checked in the Test tab (no false positives on common text)
 - [ ] `CHANGELOG.md` is updated (section "Unreleased")

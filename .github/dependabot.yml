@@ -1,24 +1,24 @@
 version: 2
 updates:
-  - package-ecosystem: npm
+  - package-ecosystem: cargo
     directory: /
     target-branch: develop
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
-    ignore:
-      # @types/node follows the Node.js version used to build (22); TypeScript
-      # major versions need a manual migration.
-      - dependency-name: '@types/node'
-        update-types: ['version-update:semver-major']
-      - dependency-name: typescript
-        update-types: ['version-update:semver-major']
     groups:
-      electron:
-        patterns: ['electron', 'electron-builder']
-      dev-dependencies:
-        dependency-type: development
-        exclude-patterns: ['electron', 'electron-builder']
+      tauri:
+        patterns: ['tauri', 'tauri-*']
+      minor-updates:
+        update-types: ['minor', 'patch']
+        exclude-patterns: ['tauri', 'tauri-*']
+
+  # The Tauri command line
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
 
   - package-ecosystem: github-actions
     directory: /
