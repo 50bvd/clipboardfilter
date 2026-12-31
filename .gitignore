@@ -6,3 +6,5 @@ release/
 # Code signing material (never commit)
 *.pfx
 *.pfx.base64.txt
+# Rust build output
+/target/

@@ -395,3 +395,13 @@ See [CONTRIBUTING.md](CONTRIBUTING.md#releases-maintainer). In short:
 **License:** MIT  
 **Version:** 1.0.0
 
+
+---
+
+## 🦀 Rust engine (2.0, branch `v2-rust`)
+
+`crates/filter-core` is the filtering engine of the future 2.0, ported from `src/filterEngine.ts` and `src/filterRunner.ts`. The 1.x app does not use it.
+
+- Patterns stay JavaScript regular expressions, run by [`regress`](https://github.com/ridiculousfish/regress); `syntax.rs` handles the few differences with JavaScript.
+- Filters run in a separate process (`filter-worker`) which ends itself on a timeout: a text is never returned unfiltered.
+- `cargo test` runs the unit tests; `npm run parity` compares both engines on random texts generated from the filters (`npm run parity -- <seed>` replays a run).
