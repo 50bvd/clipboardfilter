@@ -8,17 +8,26 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use sha2::{Digest, Sha256};
+
 use crate::clipboard::Clipboard;
 use crate::platform::{SESSION, Session, find_command};
 
 const INTERVAL: Duration = Duration::from_millis(500);
 
+/// Recognizes a text without keeping it: what was copied may be secret.
+pub type Fingerprint = [u8; 32];
+
+pub fn fingerprint(text: &str) -> Fingerprint {
+    Sha256::digest(text).into()
+}
+
 #[derive(Default)]
 struct State {
     /// `off`, `poll`, `wl-watch` or `limited`, as in the interface
     mode: &'static str,
-    last_seen: Option<String>,
-    last_written: Option<String>,
+    last_seen: Option<Fingerprint>,
+    last_written: Option<Fingerprint>,
     process: Option<Child>,
 }
 
@@ -45,9 +54,10 @@ impl Watcher {
 
     /// Remembers a text written by the app, which is not filtered again.
     pub fn mark_written(&self, text: &str) {
+        let text = Some(fingerprint(text));
         let mut state = self.state();
-        state.last_written = Some(text.to_owned());
-        state.last_seen = Some(text.to_owned());
+        state.last_written = text;
+        state.last_seen = text;
     }
 
     pub fn stop(&self) {
@@ -103,13 +113,17 @@ impl Watcher {
 
     fn check(&self, clipboard: &Clipboard, on_text: &OnText) {
         let Ok(text) = clipboard.read() else { return };
+        if text.is_empty() {
+            return;
+        }
+        let seen = Some(fingerprint(&text));
         {
             let mut state = self.state();
-            if text.is_empty() || state.last_seen.as_ref() == Some(&text) {
+            if state.last_seen == seen {
                 return;
             }
-            state.last_seen = Some(text.clone());
-            if state.last_written.as_ref() == Some(&text) {
+            state.last_seen = seen;
+            if state.last_written == seen {
                 return;
             }
         }

@@ -220,3 +220,34 @@ fn required_literals() {
         assert_eq!(required_literal(source).as_deref(), expected, "{source}");
     }
 }
+
+#[test]
+fn lazy_repetitions() {
+    for (pattern, text, expected) in [
+        ("<.+?>", "<a><b>", "**"),
+        ("<.*?>", "<><b>", "**"),
+        (r"<[\s\S]{2,}?>", "<a><b> <\n>>", "* *"),
+        (r"a\w{1,3}?b", "abb a12345b", "* a12345b"),
+        ("a.??b", "ab axb", "* *"),
+        ("(<[^>]+?>)+", "<a><b>c", "*c"),
+    ] {
+        assert_eq!(
+            filter(rule(pattern, "*"), text).filtered,
+            expected,
+            "{pattern}"
+        );
+    }
+}
+
+/// Neither many keys nor an unfinished one take more than a moment.
+#[test]
+fn private_keys_in_a_large_text() {
+    let set = defaults(true);
+    let part = |name: &str| format!("-----{name} PRIVATE KEY-----");
+    let begin = part("BEGIN");
+    let key = format!("{begin}\n{}\n{}\n", "A".repeat(300), part("END"));
+    let started = std::time::Instant::now();
+    assert_eq!(set.apply(&key.repeat(3000)).count, 3000);
+    set.apply(&format!("{begin}\n{}", "A b ".repeat(20_000)));
+    assert!(started.elapsed().as_secs() < 30);
+}

@@ -132,14 +132,21 @@ impl Parser {
 
     fn pattern(&mut self) -> Result<(), RuleError> {
         while let Some(c) = self.peek() {
+            let written = self.out.len();
             if c == '[' {
                 self.class();
+                self.lazy_repetition(written);
                 continue;
             }
             let start = self.at;
             match self.atom(false) {
                 Some(Atom::Set(set)) => {
                     let _ = write!(self.out, "\\{set}");
+                    self.lazy_repetition(written);
+                }
+                Some(Atom::Unit(..)) if c == '.' => {
+                    self.out.push('.');
+                    self.lazy_repetition(written);
                 }
                 // `regress` would join the two halves of a character
                 Some(Atom::Unit(unit, text)) if is_surrogate(unit) => {
@@ -155,6 +162,26 @@ impl Parser {
             }
         }
         Ok(())
+    }
+
+    /// For `[^]+?`, `regress` first looks for the longest repetition, up to
+    /// the end of the text, at every match. It does not when what is
+    /// repeated is more than one character, assertion included.
+    fn lazy_repetition(&mut self, written: usize) {
+        let rest: String = self.source[self.at..]
+            .iter()
+            .take(24)
+            .map(|&u| char::from_u32(u.into()).unwrap_or(' '))
+            .collect();
+        let end = match rest.chars().next() {
+            Some('*' | '+') => 1,
+            Some('{') => rest.find('}').map_or(0, |end| end + 1),
+            _ => 0,
+        };
+        if end > 0 && rest[end..].starts_with('?') && self.at_quantifier() {
+            let repeated = self.out.split_off(written);
+            let _ = write!(self.out, "(?:(?={repeated}){repeated})");
+        }
     }
 
     fn at_quantifier(&self) -> bool {

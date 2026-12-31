@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [2.0.0-beta.3] - 2026-12-31
+
+### Fixed
+- Very large texts (several MB) with many private keys were slow to filter, and could be refused because of the time limit.
+- Automatic mode no longer keeps the last copied text in memory to recognize it, only a fingerprint.
+
 ## [2.0.0-beta.2] - 2026-12-31
 
 Rewritten in Rust (Tauri). It is installed **next to** the 1.x as "ClipboardFilter 2" and copies your filters and settings on its first run. **Quit the 1.x before starting it**: both use the same shortcut.

@@ -23,7 +23,7 @@ use crate::manager::{Manager, Settings};
 use crate::platform::{self, SESSION, Session};
 use crate::shortcut::{self, Method, Registered};
 use crate::updates::{self, UpdateInfo};
-use crate::watcher::Watcher;
+use crate::watcher::{Watcher, fingerprint};
 use crate::{ipc, paste};
 
 pub const APP_ID: &str = "com.clipboardfilter.v2";
@@ -346,7 +346,7 @@ impl Core {
         } else {
             original
         };
-        self.schedule_clear(current);
+        self.schedule_clear(&current);
 
         let simulate = paste && settings.simulates_paste();
         if simulate {
@@ -395,7 +395,7 @@ impl Core {
         });
         match filtered {
             Ok(result) if result.count > 0 => {
-                self.schedule_clear(result.filtered);
+                self.schedule_clear(&result.filtered);
                 if elapsed(&self.last_auto_notification, Duration::from_secs(3)) {
                     let title = self.t("notifications.copyFiltered");
                     self.notify(&title, &self.masked_text(result.count));
@@ -427,17 +427,21 @@ impl Core {
     }
 
     /// Clears the clipboard later, unless something else is copied meanwhile.
-    fn schedule_clear(self: &Arc<Self>, content: String) {
+    fn schedule_clear(self: &Arc<Self>, content: &str) {
         let turn = self.clearing.fetch_add(1, Ordering::SeqCst) + 1;
         let seconds = self.settings().clear_clipboard_seconds;
         if seconds == 0 {
             return;
         }
+        let content = fingerprint(content);
         let core = Arc::clone(self);
         thread::spawn(move || {
             thread::sleep(Duration::from_secs(seconds));
             if core.clearing.load(Ordering::SeqCst) == turn
-                && core.clipboard.read().is_ok_and(|text| text == content)
+                && core
+                    .clipboard
+                    .read()
+                    .is_ok_and(|text| fingerprint(&text) == content)
                 && core.clipboard.clear().is_ok()
             {
                 core.watcher.mark_written("");
