@@ -1,0 +1,193 @@
+name: ClipboardFilter 2.0
+
+# The future 2.0 (Rust and Tauri): the engine is compared with the 1.x one, the
+# app is built for the three systems (downloadable from the run, Artifacts),
+# then installed and tested on the main Linux distributions.
+on:
+  push:
+    branches: [v2-rust]
+  pull_request:
+    paths: ['crates/**', 'Cargo.*', 'default-filters.json', 'locales/**', 'src/filterEngine.ts', 'src/renderer.*', 'src/update.*', 'src/styles.css', 'scripts/parity.js', 'scripts/e2e-*', '.github/workflows/v2.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v2-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy --component rustfmt
+          rustup default stable
+
+      - name: Libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+
+      - name: Format and lints
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Unit tests
+        run: cargo test --locked
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+      - name: Same results as the 1.x engine
+        run: npm run parity
+
+  build:
+    name: Build (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest supported distribution: newer ones run the same files
+          - { platform: linux, os: ubuntu-22.04, args: '--bundles deb,rpm,appimage' }
+          - { platform: windows, os: windows-latest, args: '--bundles nsis' }
+          - { platform: mac, os: macos-latest, args: '--bundles dmg --target universal-apple-darwin' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libfuse2
+
+      - name: Second architecture (Mac)
+        if: runner.os == 'macOS'
+        run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+      - name: Build the app
+        working-directory: crates/app
+        run: |
+          mkdir ui
+          npx tauri build ${{ matrix.args }}
+
+      - name: Collect the installers
+        shell: bash
+        run: |
+          mkdir out
+          find target -path '*/release/bundle/*' -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*-setup.exe' -o -name '*.dmg' \) -exec cp {} out/ \;
+          ls -l out
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ClipboardFilter2-${{ matrix.platform }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Run the app (Windows)
+        if: runner.os == 'Windows'
+        run: node scripts/e2e-desktop.js target/release/clipboardfilter2.exe
+
+      - name: Run the app (Mac)
+        if: runner.os == 'macOS'
+        run: node scripts/e2e-desktop.js "target/universal-apple-darwin/release/bundle/macos/ClipboardFilter 2.app/Contents/MacOS/clipboardfilter2"
+
+  distributions:
+    name: ${{ matrix.image }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:22.04', 'ubuntu:24.04', 'ubuntu:rolling', 'debian:12', 'debian:13', 'linuxmintd/mint22-amd64', 'fedora:latest', 'opensuse/tumbleweed', 'archlinux:latest']
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ matrix.image }}
+      options: --init --shm-size=1g
+    steps:
+      - name: Tools of the actions
+        run: |
+          if command -v apt-get; then apt-get update -q && apt-get install -y -q git ca-certificates xz-utils
+          elif command -v dnf; then dnf install -y -q git tar xz
+          elif command -v zypper; then zypper -n -q install git tar gzip xz
+          else pacman -Syu --noconfirm -q git tar xz; fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ClipboardFilter2-linux
+          path: packages
+
+      - name: Install the package
+        run: scripts/e2e-setup.sh "$PWD/packages"
+
+      - name: Test on X11
+        env:
+          HOME: /root
+          E2E_PYTHON: /usr/bin/python3
+        run: |
+          mkdir -p shots
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' node scripts/e2e-linux.js /usr/bin/clipboardfilter2 shots
+
+      - name: Test on Wayland
+        if: ${{ !cancelled() }}
+        env:
+          HOME: /root
+          E2E_PYTHON: /usr/bin/python3
+        run: dbus-run-session -- node scripts/e2e-wayland.js /usr/bin/clipboardfilter2
+
+      - name: Artifact name
+        if: failure()
+        run: echo "NAME=$(echo '${{ matrix.image }}' | tr '/:' '--')" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: failure()
+        with:
+          name: screenshots-${{ env.NAME }}
+          path: shots/
+          retention-days: 7

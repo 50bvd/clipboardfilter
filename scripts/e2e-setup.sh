@@ -1,0 +1,39 @@
+#!/bin/sh
+# Installs the 2.0 package and the tools of its tests on a distribution.
+# Usage: scripts/e2e-setup.sh <directory of the packages>
+set -eu
+packages=$1
+. /etc/os-release
+echo "Distribution: $PRETTY_NAME"
+
+case "$ID ${ID_LIKE:-}" in
+  *debian* | *ubuntu*)
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -q
+    # What a user does; its dependencies come with it
+    apt-get install -y -q "$packages"/*.deb
+    apt-get install -y -q webkit2gtk-driver xvfb xauth openbox xdotool xclip dbus sway wtype wl-clipboard \
+      python3-gi gir1.2-gtk-3.0 libglib2.0-bin gnome-settings-daemon-common procps
+    ;;
+  *fedora*)
+    dnf install -y -q "$packages"/*.rpm
+    dnf install -y -q /usr/bin/WebKitWebDriver xorg-x11-server-Xvfb openbox xdotool xclip dbus-daemon sway wtype \
+      wl-clipboard python3-gobject gtk3 gnome-settings-daemon procps-ng
+    ;;
+  *suse*)
+    zypper -n -q install --allow-unsigned-rpm "$packages"/*.rpm
+    zypper -n -q install /usr/bin/WebKitWebDriver xvfb-run openbox xdotool xclip dbus-1-daemon sway wtype \
+      wl-clipboard python3-gobject-Gdk typelib-1_0-Gtk-3_0 gnome-settings-daemon procps
+    ;;
+  *arch*)
+    # No package yet: the program of the .deb, with the libraries it needs
+    pacman -Syu --noconfirm --needed -q webkit2gtk-4.1 libayatana-appindicator xorg-server-xvfb openbox xdotool xclip \
+      sway wtype wl-clipboard python-gobject gtk3 gnome-settings-daemon procps-ng binutils
+    work=$(mktemp -d)
+    (cd "$work" && ar x "$packages"/*.deb && tar xf data.tar.* && cp -r usr /)
+    ;;
+  *)
+    echo "Unknown distribution" >&2
+    exit 1
+    ;;
+esac

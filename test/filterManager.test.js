@@ -141,3 +141,9 @@ test('broad filters are applied after the specific ones', () => {
   assert.ok(keys.indexOf('filters.finance.bitcoin') < keys.indexOf('filters.developer.azureClientSecret'));
   assert.equal(keys.length, 112);
 });
+
+test('the 2.0 app uses the same migrations', () => {
+  const { PATTERN_MIGRATIONS, REPLACEMENT_MIGRATIONS } = require('../dist/filterManager');
+  const table = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'crates', 'app', 'data', 'migrations.json'), 'utf-8'));
+  assert.deepEqual(table, { patterns: PATTERN_MIGRATIONS, replacements: REPLACEMENT_MIGRATIONS });
+});
