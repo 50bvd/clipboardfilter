@@ -135,7 +135,18 @@ Templates > Import JSON > Select file
 
 ## 🛠️ Development
 
-The code of the 2.0 (Rust and [Tauri](https://tauri.app/)) is in the [`v2-rust`](https://github.com/50bvd/clipboardfilter/tree/v2-rust) branch, with its own [developer guide](https://github.com/50bvd/clipboardfilter/blob/v2-rust/DEVELOPER-GUIDE.md). The commands below are for the 1.x (Electron), in this branch.
+ClipboardFilter 2.0 is written in Rust with [Tauri](https://tauri.app/): the app is in `crates/app` and the filtering engine in `crates/filter-core`. The interface (`src/*.html`, `src/*.js`) is shared with the 1.x.
+
+```bash
+npm install
+cargo run -p clipboardfilter2        # Run the 2.0
+cargo test                           # Unit tests
+cd crates/app && mkdir -p ui && npx tauri build   # Make the installers
+```
+
+It needs [Rust](https://rustup.rs/) and Node.js, and on Linux `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`. See the [developer guide](DEVELOPER-GUIDE.md).
+
+### 1.x (Electron)
 
 ### Prerequisites
 - Node.js 20+ (22 recommended)

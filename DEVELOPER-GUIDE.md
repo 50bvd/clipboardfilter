@@ -398,9 +398,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md#releases-maintainer). In short:
 
 ---
 
-## 🦀 Rust engine (2.0, branch `v2-rust`)
+## 🦀 ClipboardFilter 2.0 (Rust)
 
-`crates/filter-core` is the filtering engine of the future 2.0, ported from `src/filterEngine.ts` and `src/filterRunner.ts`. The 1.x app does not use it.
+`crates/filter-core` is the filtering engine of the 2.0, ported from `src/filterEngine.ts` and `src/filterRunner.ts`. The 1.x app does not use it.
 
 - Patterns stay JavaScript regular expressions, run by [`regress`](https://github.com/ridiculousfish/regress); `syntax.rs` handles the few differences with JavaScript.
 - Filters run in a separate process (`filter-worker`) which ends itself on a timeout: a text is never returned unfiltered.
@@ -411,4 +411,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md#releases-maintainer). In short:
 - Linux libraries to build it: `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`.
 - `cargo run -p clipboardfilter2` runs it; `npx tauri build` in `crates/app` makes the installers.
 - `scripts/e2e-linux.js` (X11), `scripts/e2e-wayland.js` (sway) and `scripts/e2e-desktop.js` (Windows, macOS) test the real app. The *ClipboardFilter 2.0* workflow runs them on nine Linux distributions; `scripts/e2e-setup.sh` installs what they need.
+- To release: set the version in `crates/app/tauri.conf.json` and both `Cargo.toml`, add its section to `CHANGELOG.md`, then run the *ClipboardFilter 2.0* workflow with *publish*. It releases once every test has passed.
 - `scripts/e2e-update.js` tests the in-app updates with a fake GitHub (build with `--features test-server`).

@@ -1,6 +1,6 @@
 name: ClipboardFilter 2.0
 
-# The future 2.0 (Rust and Tauri): the engine is compared with the 1.x one, the
+# The 2.0 (Rust and Tauri): the engine is compared with the 1.x one, the
 # app is built for the three systems (downloadable from the run, Artifacts),
 # then installed and tested on the main Linux distributions.
 #
@@ -14,9 +14,10 @@ on:
         type: boolean
         default: false
   push:
-    branches: [v2-rust]
+    branches: [main]
+    paths: &paths ['crates/**', 'Cargo.*', 'default-filters.json', 'locales/**', 'src/filterEngine.ts', 'src/renderer.*', 'src/update.*', 'src/styles.css', 'scripts/parity.js', 'scripts/e2e-*', '.github/workflows/v2.yml']
   pull_request:
-    paths: ['crates/**', 'Cargo.*', 'default-filters.json', 'locales/**', 'src/filterEngine.ts', 'src/renderer.*', 'src/update.*', 'src/styles.css', 'scripts/parity.js', 'scripts/e2e-*', '.github/workflows/v2.yml']
+    paths: *paths
 
 permissions:
   contents: read
