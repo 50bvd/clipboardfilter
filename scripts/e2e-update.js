@@ -121,7 +121,7 @@ const running = () => processes().filter(([, args]) => args[0] === app && args[1
     console.log('ok   replaces the file and restarts');
   } catch (error) {
     failed = true;
-    console.log(`FAIL ${error.message}\n${requests.join('\n')}`);
+    console.log(`FAIL ${error.message}\n${JSON.stringify(requests)}`);
   }
   for (const [pid] of processes()) try { process.kill(pid); } catch { /* already ended */ }
   await sleep(500);

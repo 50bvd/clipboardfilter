@@ -124,9 +124,13 @@ class RustEngine {
 
 const stats = { texts: 0, masked: 0, differences: 0 };
 
+/** Shows the Rust result and where it differs; the seed replays the texts. */
 function report(what, expected, actual) {
   if (++stats.differences > 10) return;
-  console.error(`DIFFERENCE ${what}\n  1.x : ${JSON.stringify(expected)}\n  Rust: ${JSON.stringify(actual)}`);
+  const [a, b] = [JSON.stringify(expected), JSON.stringify(actual)];
+  let at = 0;
+  while (at < b.length && a[at] === b[at]) at++;
+  console.error(`DIFFERENCE ${what}, character ${at} of the Rust result:\n  ${b.slice(Math.max(0, at - 60), at + 200)}`);
 }
 
 async function compare(rust, rules, texts, label) {
@@ -145,7 +149,7 @@ async function compare(rust, rules, texts, label) {
       const actual = a.type === 'filtered' ? [a.filtered, a.count, a.details] : a;
       stats.texts++;
       stats.masked += r.count;
-      if (JSON.stringify(actual) !== JSON.stringify(expected)) report(`${label} on ${JSON.stringify(text.slice(0, 300))}`, expected, actual);
+      if (JSON.stringify(actual) !== JSON.stringify(expected)) report(`${label}, text ${i + n}`, expected, actual);
     });
   }
 }
