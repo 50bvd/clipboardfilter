@@ -16,7 +16,7 @@ name: Build & Release
 on:
   push:
     branches: [develop]
-    tags: ['v*']
+    tags: ['v1.*'] # The 2.0 is released by v2.yml
   workflow_dispatch:
     inputs:
       tag:

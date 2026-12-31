@@ -1,0 +1,70 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ClipboardFilter 2",
+  "mainBinaryName": "clipboardfilter2",
+  "version": "2.0.0",
+  "identifier": "com.clipboardfilter.v2",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null,
+      "freezePrototype": true
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "deb",
+      "rpm",
+      "appimage",
+      "nsis",
+      "dmg"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "publisher": "Loup LIGNON KRASNIQI",
+    "copyright": "Copyright © 2025-2026 Loup LIGNON KRASNIQI",
+    "category": "Utility",
+    "shortDescription": "Secure clipboard filtering tool",
+    "longDescription": "Filters secrets and personal data (API keys, tokens, IBAN, emails...) out of your clipboard before pasting.",
+    "linux": {
+      "deb": {
+        "recommends": [
+          "wl-clipboard",
+          "xdotool"
+        ],
+        "files": {
+          "/usr/share/applications/com.clipboardfilter.v2.desktop": "linux/com.clipboardfilter.v2.desktop"
+        }
+      },
+      "rpm": {
+        "recommends": [
+          "wl-clipboard",
+          "xdotool"
+        ],
+        "files": {
+          "/usr/share/applications/com.clipboardfilter.v2.desktop": "linux/com.clipboardfilter.v2.desktop"
+        }
+      }
+    },
+    "macOS": {
+      "signingIdentity": "-",
+      "minimumSystemVersion": "11.0",
+      "infoPlist": "Info.plist"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "windows/hooks.nsh"
+      }
+    }
+  }
+}

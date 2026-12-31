@@ -1,6 +1,6 @@
 {
   "name": "clipboard-filter",
-  "version": "1.2.5",
+  "version": "1.2.6-beta.1",
   "description": "Filters secrets and personal data out of your clipboard before you paste them",
   "main": "dist/main.js",
   "author": {
@@ -21,6 +21,7 @@
     "watch": "tsc --watch",
     "test": "npm run build && node --require ./test/setup.js --test test/*.test.js",
     "bench": "npm run build && node scripts/bench.js",
+    "parity": "npm run build && cargo build --release && node scripts/parity.js",
     "package:win": "electron-builder --win --x64",
     "package:linux": "electron-builder --linux",
     "package:linux:deb": "electron-builder --linux deb",
@@ -169,9 +170,17 @@
       "enableCookieEncryption": true,
       "grantFileProtocolExtraPrivileges": false,
       "resetAdHocDarwinSignature": true
-    }
+    },
+    "electronLanguages": [
+      "en-US",
+      "fr",
+      "de",
+      "es",
+      "it"
+    ]
   },
   "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
     "@types/node": "^22.20.4",
     "electron": "^44.4.5",
     "electron-builder": "^26.15.3",
