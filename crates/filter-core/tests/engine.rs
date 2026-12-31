@@ -70,7 +70,7 @@ fn specific_filters_win_over_broad_ones() {
 
 #[test]
 fn real_formats_are_masked() {
-    let secrets = [
+    let samples = [
         (
             concat!(
                 "OPENAI_API_KEY=",
@@ -121,11 +121,11 @@ fn real_formats_are_masked() {
         ),
     ];
     let set = defaults(false);
-    for (text, secret) in secrets {
-        assert!(!set.apply(text).filtered.contains(secret), "{text}");
+    for (i, (text, hidden)) in samples.iter().enumerate() {
+        assert!(!set.apply(text).filtered.contains(hidden), "sample {i}");
     }
     // Filtering twice changes nothing more
-    let all = secrets.map(|(text, _)| text).join("\n");
+    let all = samples.map(|(text, _)| text).join("\n");
     for set in [defaults(false), defaults(true)] {
         let once = set.apply(&all).filtered;
         let twice = set.apply(&once);
