@@ -1,6 +1,6 @@
 //! Asks the GitHub releases API whether a newer version exists. Only a
-//! standard HTTPS request to api.github.com is sent. Installing from the app
-//! is not available yet: the release page is opened instead.
+//! standard HTTPS request to api.github.com is sent. `installer.rs` downloads
+//! and installs it when the user asks.
 
 use std::io;
 use std::time::Duration;
@@ -10,8 +10,10 @@ use serde::{Deserialize, Serialize};
 use ureq::tls::{RootCerts, TlsConfig};
 
 const API: &str = "https://api.github.com/repos/50bvd/clipboardfilter/releases?per_page=30";
+const DOWNLOADS: &str = "https://github.com/50bvd/clipboardfilter/releases/download/";
 pub const RELEASES_PAGE: &str = "https://github.com/50bvd/clipboardfilter/releases";
 const MAX_NOTES: usize = 8000;
+const USER_AGENT: &str = concat!("ClipboardFilter/", env!("CARGO_PKG_VERSION"));
 
 #[derive(Debug, Clone, Serialize)]
 pub struct UpdateInfo {
@@ -24,6 +26,17 @@ pub struct UpdateInfo {
     pub url: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub notes: Option<String>,
+    #[serde(skip)]
+    pub assets: Vec<Asset>,
+}
+
+/// A file of a release.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Asset {
+    pub name: String,
+    #[serde(rename = "browser_download_url")]
+    pub url: String,
+    pub size: u64,
 }
 
 impl UpdateInfo {
@@ -34,6 +47,7 @@ impl UpdateInfo {
             latest: None,
             url: None,
             notes: None,
+            assets: Vec::new(),
         }
     }
 
@@ -52,25 +66,60 @@ struct Release {
     prerelease: bool,
     #[serde(default)]
     body: Option<String>,
+    #[serde(default)]
+    assets: Vec<Asset>,
 }
 
-pub fn check(channel: &str) -> io::Result<UpdateInfo> {
+/// Replaces the addresses of GitHub in the end-to-end tests. Never part of a
+/// published build.
+fn address(url: &str) -> String {
+    #[cfg(feature = "test-server")]
+    if let Ok(server) = std::env::var("CF2_TEST_SERVER") {
+        return url
+            .replace("https://api.github.com", &server)
+            .replace("https://github.com", &server);
+    }
+    url.to_owned()
+}
+
+/// Only the files of the releases of this repository can be downloaded.
+fn is_trusted_download(url: &str) -> bool {
+    url.starts_with(DOWNLOADS)
+        && !url.contains("..")
+        && !url.contains([' ', '"', '\'', '<', '>', '\\', '?', '#'])
+}
+
+/// Starts downloading a file of a release.
+pub fn open(url: &str) -> io::Result<impl io::Read + use<>> {
+    if !is_trusted_download(url) {
+        return Err(io::Error::other("not a file of the project"));
+    }
+    let response = agent(Duration::from_secs(60 * 60))
+        .get(address(url))
+        .header("User-Agent", USER_AGENT)
+        .call()
+        .map_err(io::Error::other)?;
+    Ok(response.into_body().into_reader())
+}
+
+fn agent(timeout: Duration) -> ureq::Agent {
     // The certificates of the system: company networks often have their own
     let tls = TlsConfig::builder()
         .root_certs(RootCerts::PlatformVerifier)
         .build();
-    let agent: ureq::Agent = ureq::Agent::config_builder()
-        .timeout_global(Some(Duration::from_secs(15)))
+    ureq::Agent::config_builder()
+        .timeout_connect(Some(Duration::from_secs(15)))
+        .timeout_global(Some(timeout))
         .tls_config(tls)
         .build()
-        .into();
-    let releases = agent
-        .get(API)
+        .into()
+}
+
+pub fn check(channel: &str) -> io::Result<UpdateInfo> {
+    let releases = agent(Duration::from_secs(15))
+        .get(address(API))
         .header("Accept", "application/vnd.github+json")
-        .header(
-            "User-Agent",
-            concat!("ClipboardFilter/", env!("CARGO_PKG_VERSION")),
-        )
+        .header("User-Agent", USER_AGENT)
         .call()
         .and_then(|mut r| r.body_mut().read_json::<Vec<Release>>())
         .map_err(io::Error::other)?;
@@ -98,6 +147,7 @@ fn newest(releases: Vec<Release>, channel: &str, current: &str) -> UpdateInfo {
             latest: Some(version.to_string()),
             url: Some(release.html_url),
             notes: release.body.map(|b| b.chars().take(MAX_NOTES).collect()),
+            assets: release.assets,
             ..UpdateInfo::new("available")
         },
         _ => UpdateInfo::new("up-to-date"),
@@ -115,6 +165,7 @@ mod tests {
             draft: false,
             prerelease,
             body: Some("notes".into()),
+            assets: Vec::new(),
         };
         let mut list = vec![
             release("v1.2.5", false),
@@ -125,6 +176,19 @@ mod tests {
         ];
         list[4].html_url = "https://example.com/releases/v9".into();
         list
+    }
+
+    #[test]
+    fn only_files_of_the_project_are_trusted() {
+        assert!(is_trusted_download(&format!("{DOWNLOADS}v2.0.0/a.deb")));
+        for url in [
+            "http://github.com/50bvd/clipboardfilter/releases/download/v1/x",
+            "https://github.com/evil/clipboardfilter/releases/download/v1/x",
+            "https://github.com/50bvd/clipboardfilter/releases/download/../../../evil/x",
+            "https://github.com/50bvd/clipboardfilter/releases/download/v1/x?y",
+        ] {
+            assert!(!is_trusted_download(url), "{url}");
+        }
     }
 
     #[test]

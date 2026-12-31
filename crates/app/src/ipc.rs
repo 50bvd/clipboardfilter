@@ -96,11 +96,16 @@ fn handle(
             core.show_update_window();
             Ok(true.into())
         }
-        // Installing from the app is not available yet: with `supported` to
-        // false the window offers the release page
-        "updates:download-state" | "updates:download" => Ok(json!({
-            "phase": "idle", "received": 0, "total": 0, "bytesPerSecond": 0, "supported": false
-        })),
+        "updates:download-state" => Ok(json!(core.installer.progress())),
+        "updates:download" => {
+            core.download_update();
+            Ok(json!(core.installer.progress()))
+        }
+        "updates:cancel" => {
+            core.installer.cancel();
+            Ok(true.into())
+        }
+        "updates:install" => Ok(core.install_update().into()),
         "updates:skip" | "updates:close-window" => {
             if channel == "updates:skip"
                 && let Some(latest) = &lock(&core.update).latest

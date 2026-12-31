@@ -70,13 +70,14 @@ pub fn app_image() -> Option<String> {
     env::var("APPIMAGE").ok().filter(|p| !p.is_empty())
 }
 
-/// The command starting the app.
-pub fn launch_command() -> String {
+/// The program starting the app. Read at startup: it changes on Linux when an
+/// update replaces the running file.
+pub static LAUNCH_COMMAND: LazyLock<String> = LazyLock::new(|| {
     app_image().unwrap_or_else(|| {
         let exe = env::current_exe().unwrap_or_default();
         exe.to_string_lossy().into_owned()
     })
-}
+});
 
 /// Absolute path of a program found in `PATH`. Relative entries would resolve
 /// against the working directory and are ignored.
@@ -101,6 +102,7 @@ fn is_executable(path: &std::path::Path) -> bool {
 
 pub struct Output {
     pub ok: bool,
+    pub code: Option<i32>,
     pub stdout: String,
     pub stderr: String,
 }
@@ -146,6 +148,7 @@ pub fn run(name: &str, args: &[&str], input: Option<&str>, timeout: Duration) ->
     };
     Some(Output {
         ok: status.success(),
+        code: status.code(),
         stdout: stdout.join().unwrap_or_default(),
         stderr: stderr.join().unwrap_or_default(),
     })

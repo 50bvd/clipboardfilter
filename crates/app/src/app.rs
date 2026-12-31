@@ -1,5 +1,6 @@
 //! The application: windows, tray, shortcut and filtering of the clipboard.
 
+use std::process::Command;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
@@ -16,6 +17,7 @@ use tauri_plugin_notification::NotificationExt as _;
 use tauri_plugin_opener::OpenerExt as _;
 
 use crate::clipboard::{self, Clipboard};
+use crate::installer::{Installer, Restart};
 use crate::locale::{self, Locale};
 use crate::manager::{Manager, Settings};
 use crate::platform::{self, SESSION, Session};
@@ -33,7 +35,7 @@ const UPDATE_INTERVAL: Duration = Duration::from_secs(12 * 60 * 60);
 
 /// The command that filters and pastes, for a shortcut of the desktop.
 pub fn paste_command() -> String {
-    let program = platform::shell_quote(&platform::launch_command());
+    let program = platform::shell_quote(&platform::LAUNCH_COMMAND);
     format!("{program} --paste")
 }
 
@@ -56,6 +58,7 @@ pub struct Core {
     last_auto_notification: Mutex<Option<Instant>>,
     background_notice: AtomicBool,
     pub update: Mutex<UpdateInfo>,
+    pub installer: Installer,
     update_schedule: AtomicU64,
     notified_update: Mutex<Option<String>>,
 }
@@ -590,6 +593,7 @@ impl Core {
             UpdateInfo::new("error")
         });
         *lock(&self.update) = info.clone();
+        self.installer.found(&info);
         if !asked && let Some(latest) = &info.latest {
             let is_new =
                 lock(&self.notified_update).replace(latest.clone()).as_ref() != Some(latest);
@@ -600,6 +604,39 @@ impl Core {
         self.refresh_tray();
         let _ = self.app.emit("update-status", &info);
         info
+    }
+
+    pub fn download_update(self: &Arc<Self>) {
+        let info = lock(&self.update).clone();
+        let core = Arc::clone(self);
+        thread::spawn(move || core.installer.download(&info));
+    }
+
+    /// Installs the downloaded update and restarts.
+    pub fn install_update(&self) -> bool {
+        let Some(restart) = self.installer.install() else {
+            return false;
+        };
+        // The new version needs the shortcut and to be the only instance
+        self.watcher.stop();
+        if let Some(registered) = lock(&self.shortcut).take_if(|r| r.method == Method::System) {
+            shortcut::unregister(self, registered);
+        }
+        tauri_plugin_single_instance::destroy(&self.app);
+        let started = match restart {
+            Restart::ByInstaller => Ok(()),
+            Restart::Program(program) => Command::new(program).arg("--show").spawn().map(|_| ()),
+            Restart::Bundle(bundle) => Command::new("/usr/bin/open")
+                .arg("-n")
+                .arg(bundle)
+                .spawn()
+                .map(|_| ()),
+        };
+        if let Err(error) = started {
+            eprintln!("[Update] Restart: {error}");
+        }
+        self.app.exit(0);
+        true
     }
 
     // ---------- Commands ----------
@@ -656,6 +693,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     }
     let locale = Locale::new(&manager.settings().language);
     let runner = FilterRunner::new(std::env::current_exe()?, vec![WORKER_ARG.into()]);
+    let emitter = app.clone();
     let core = Arc::new(Core {
         app: app.clone(),
         manager: Mutex::new(manager),
@@ -673,6 +711,9 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         last_auto_notification: Mutex::default(),
         background_notice: AtomicBool::default(),
         update: Mutex::new(UpdateInfo::new("idle")),
+        installer: Installer::new(Box::new(move |progress| {
+            let _ = emitter.emit("update-download", progress);
+        })),
         update_schedule: AtomicU64::default(),
         notified_update: Mutex::default(),
     });

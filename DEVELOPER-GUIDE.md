@@ -411,4 +411,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md#releases-maintainer). In short:
 - Linux libraries to build it: `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`.
 - `cargo run -p clipboardfilter2` runs it; `npx tauri build` in `crates/app` makes the installers.
 - `scripts/e2e-linux.js` (X11), `scripts/e2e-wayland.js` (sway) and `scripts/e2e-desktop.js` (Windows, macOS) test the real app. The *ClipboardFilter 2.0* workflow runs them on nine Linux distributions; `scripts/e2e-setup.sh` installs what they need.
-- Not available yet: installing updates from the app (the release page is opened instead).
+- `scripts/e2e-update.js` tests the in-app updates with a fake GitHub (build with `--features test-server`).

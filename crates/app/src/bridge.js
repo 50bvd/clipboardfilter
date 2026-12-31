@@ -16,7 +16,7 @@
       },
       onSettingsChanged: (callback) => listen('settings-changed', callback),
       onUpdateStatus: (callback) => listen('update-status', callback),
-      onUpdateDownload: () => undefined
+      onUpdateDownload: (callback) => listen('update-download', callback)
     })
   });
 })();

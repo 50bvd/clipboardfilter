@@ -61,6 +61,13 @@ jobs:
       - name: Same results as the 1.x engine
         run: npm run parity
 
+      - name: Updates of the app (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y webkit2gtk-driver xvfb dbus-x11
+          cargo build --locked --profile e2e -p clipboardfilter2 --features test-server
+          dbus-run-session -- xvfb-run -a node scripts/e2e-update.js target/e2e/clipboardfilter2
+
   build:
     name: Build (${{ matrix.platform }})
     strategy:
@@ -108,11 +115,20 @@ jobs:
           mkdir ui
           npx tauri build ${{ matrix.args }}
 
+      # The app looks for these names when it updates itself (installer.rs)
       - name: Collect the installers
         shell: bash
         run: |
+          version=$(node -p "require('./crates/app/tauri.conf.json').version")
           mkdir out
-          find target -path '*/release/bundle/*' -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*-setup.exe' -o -name '*.dmg' \) -exec cp {} out/ \;
+          collect() {
+            find target -path '*/release/bundle/*' -type f -name "$1" -exec cp {} "out/ClipboardFilter2_${version}_$2" \;
+          }
+          collect '*.deb' amd64.deb
+          collect '*.rpm' x86_64.rpm
+          collect '*.AppImage' amd64.AppImage
+          collect '*-setup.exe' x64-setup.exe
+          collect '*.dmg' universal.dmg
           ls -l out
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -122,9 +138,29 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Run the app (Windows)
+      - name: Install and run the app (Windows)
         if: runner.os == 'Windows'
-        run: node scripts/e2e-desktop.js target/release/clipboardfilter2.exe
+        shell: pwsh
+        run: |
+          $setup = (Get-Item out/*-setup.exe).FullName
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $app = Join-Path $env:LOCALAPPDATA 'ClipboardFilter 2/clipboardfilter2.exe'
+          node scripts/e2e-desktop.js $app
+          if ($LASTEXITCODE) { exit 1 }
+
+          # What the app does to update itself: the installer closes and restarts it
+          Get-Process clipboardfilter2 -ErrorAction SilentlyContinue | Stop-Process -Force
+          $before = Start-Process $app -ArgumentList '--hidden' -PassThru
+          Start-Sleep 5
+          Start-Process $setup -ArgumentList '/P', '/R', '/UPDATE'
+          foreach ($i in 1..60) {
+            Start-Sleep 1
+            $new = Get-Process clipboardfilter2 -ErrorAction SilentlyContinue | Where-Object { $_.StartTime -gt $before.StartTime.AddSeconds(5) }
+            if ($before.HasExited -and $new) { Write-Host 'ok   the installer updates and restarts the app'; exit 0 }
+          }
+          Write-Host 'FAIL the app did not restart'
+          Get-Process | Where-Object { $_.Name -match 'clipboard|setup' } | Format-Table Id, Name, StartTime
+          exit 1
 
       - name: Run the app (Mac)
         if: runner.os == 'macOS'
