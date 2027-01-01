@@ -121,7 +121,7 @@ jobs:
             (cd "$RUNNER_TEMP" && "$OLDPWD"/out/*.AppImage --appimage-extract > /dev/null && test -x squashfs-root/usr/bin/clipboardfilter2)
           fi
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ClipboardFilter2-${{ matrix.platform }}
           path: out/
@@ -132,7 +132,7 @@ jobs:
         if: runner.os == 'Linux'
         run: cargo build --locked -p e2e
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: runner.os == 'Linux'
         with:
           name: e2e
@@ -176,7 +176,7 @@ jobs:
           mkdir shots
           cargo run --locked -p e2e -- desktop "target/universal-apple-darwin/release/bundle/macos/ClipboardFilter 2.app/Contents/MacOS/clipboardfilter2" shots
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && runner.os != 'Linux' }}
         with:
           name: screenshots-${{ matrix.platform }}
@@ -210,12 +210,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ClipboardFilter2-linux
           path: packages
 
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: e2e
 
@@ -260,7 +260,7 @@ jobs:
         if: failure()
         run: echo "NAME=$(echo '${{ matrix.image }}' | tr '/:' '--')" >> "$GITHUB_ENV"
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: screenshots-${{ env.NAME }}
@@ -281,7 +281,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: ClipboardFilter2-*
           merge-multiple: true
