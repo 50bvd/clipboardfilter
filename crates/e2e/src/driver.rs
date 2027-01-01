@@ -237,6 +237,23 @@ impl Driver {
         self.post("/execute/sync", &json!({ "script": script, "args": [] }))
     }
 
+    /// What is on the screen, in the log of a failure.
+    pub fn describe(&self) -> Checked<String> {
+        let script = "(() => { \
+            const name = e => e && (e.id || e.className || e.tagName); \
+            const shown = s => [...document.querySelectorAll(s)].map(e => name(e) + ': ' + e.textContent.trim().slice(0, 80)); \
+            const save = document.getElementById('filter-save')?.getBoundingClientRect(); \
+            const under = save && document.elementFromPoint(save.x + save.width / 2, save.y + save.height / 2); \
+            return JSON.stringify({ size: [innerWidth, innerHeight, devicePixelRatio], focus: name(document.activeElement), \
+                active: shown('.active'), dialogs: shown('.dialog-overlay'), save, under: name(under), \
+                fields: [...document.querySelectorAll('#filter-modal input')].map(e => e.value), browser: navigator.userAgent }); })()";
+        Ok(self
+            .evaluate(script)?
+            .as_str()
+            .unwrap_or_default()
+            .to_owned())
+    }
+
     pub fn screenshot(&self, directory: Option<&Path>, name: &str) -> Checked {
         if let Some(directory) = directory {
             let image = self.get("/screenshot")?;

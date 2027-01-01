@@ -232,6 +232,10 @@ pub fn run(app: &Path, shots: Option<&Path>) -> bool {
     if !passed {
         if let Some(driver) = &driver {
             let _ = driver.screenshot(shots, "failure");
+            println!(
+                "     {}",
+                driver.describe().unwrap_or_else(|e| e.to_string())
+            );
         }
         if let Some(shots) = shots {
             // When ImageMagick is installed

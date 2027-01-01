@@ -231,7 +231,8 @@ jobs:
           E2E_NO_DRIVER: ${{ contains(fromJSON('["ubuntu:22.04", "debian:12"]'), matrix.image) && '1' || '' }}
         run: |
           mkdir -p shots
-          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' ./e2e x11 /usr/bin/clipboardfilter2 shots
+          # 96 dpi: with another density, WebKitWebDriver clicks next to the buttons
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24 -dpi 96' ./e2e x11 /usr/bin/clipboardfilter2 shots
 
       - name: Test the AppImage
         if: ${{ !cancelled() }}
@@ -245,7 +246,7 @@ jobs:
           (cd appimage && "$file" --appimage-extract > /dev/null)
           export APPDIR="$PWD/appimage/squashfs-root"
           export APPIMAGE="$APPDIR/AppRun"
-          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' ./e2e x11 "$APPIMAGE" shots
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24 -dpi 96' ./e2e x11 "$APPIMAGE" shots
 
       - name: Test on Wayland
         if: ${{ !cancelled() }}
