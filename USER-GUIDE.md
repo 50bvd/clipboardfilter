@@ -11,7 +11,7 @@ The 2.0 is installed next to the 1.x, as "ClipboardFilter 2", and copies your fi
 
 ### Windows
 1. Download the installer from the releases page
-2. Run `ClipboardFilter2_2.1.0_x64-setup.exe`
+2. Run `ClipboardFilter2_2.1.1_x64-setup.exe`
 3. Follow the installation wizard
 4. The application starts automatically
 
@@ -27,23 +27,23 @@ The 2.0 is installed next to the 1.x, as "ClipboardFilter 2", and copies your fi
 ### Linux
 **Debian/Ubuntu/Mint:**
 ```bash
-sudo apt install ./ClipboardFilter2_2.1.0_amd64.deb
+sudo apt install ./ClipboardFilter2_2.1.1_amd64.deb
 ```
 
 **Fedora:**
 ```bash
-sudo dnf install ./ClipboardFilter2_2.1.0_x86_64.rpm
+sudo dnf install ./ClipboardFilter2_2.1.1_x86_64.rpm
 ```
 
 **openSUSE:**
 ```bash
-sudo zypper install --allow-unsigned-rpm ./ClipboardFilter2_2.1.0_x86_64.rpm
+sudo zypper install --allow-unsigned-rpm ./ClipboardFilter2_2.1.1_x86_64.rpm
 ```
 
 **AppImage (Arch and other distributions):**
 ```bash
-chmod +x ClipboardFilter2_2.1.0_amd64.AppImage
-./ClipboardFilter2_2.1.0_amd64.AppImage
+chmod +x ClipboardFilter2_2.1.1_amd64.AppImage
+./ClipboardFilter2_2.1.1_amd64.AppImage
 ```
 
 #### Optional helpers (recommended)
@@ -324,5 +324,5 @@ ClipboardFilter is open-source software under the MIT License.
 
 ---
 
-**Version:** 2.1.0  
+**Version:** 2.1.1  
 **Last updated:** January 2027
