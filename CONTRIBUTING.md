@@ -56,6 +56,13 @@ Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `chore`, `ci`, `i18n`.
 - Avoid nested quantifiers such as `(a+)+`. They are stopped after 3 seconds, but the paste is then cancelled.
 - **Never** put real secrets in examples, tests or issues. Tests put their fake secrets together from several parts (see `crates/filter-core/tests/engine.rs`).
 
+## Filters by country and by job
+
+They are in `presets/countries.json` and `presets/jobs.json`. Each one has a `kind` (translated in `presets.kinds` of `locales/*.json`), the local name of the number, and an invented `example`: the tests check that the filter masks it, and leaves ordinary texts alone.
+
+- Numbers that are only digits need a word before them (`BSN: 111222333`), or any number would be masked.
+- Countries have their two-letter code, and their name in every file of `locales/`.
+
 ## Translations
 
 UI strings live in `locales/<lang>.json`. Missing keys fall back to English. To add a language, copy `en.json`, translate the values and add it to the list in `crates/app/src/locale.rs` and its name to `LOCALE_NAMES` in `crates/ui/src/settings.rs`.

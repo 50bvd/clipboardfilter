@@ -12,9 +12,11 @@ use filter_core::{
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::library::Template;
+
 const SCHEMA_VERSION: u32 = 2;
-const MAX_FILTERS: usize = 5000;
-const MAX_FOLDERS: usize = 200;
+pub const MAX_FILTERS: usize = 5000;
+pub const MAX_FOLDERS: usize = 200;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -37,6 +39,9 @@ pub struct Filter {
     pub category: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub folder: Option<String>,
+    /// Entry of the library it comes from: `country/fr/cni`
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preset: Option<String>,
 }
 
 fn yes() -> bool {
@@ -59,6 +64,9 @@ pub struct Folder {
     pub icon: String,
     #[serde(default = "yes")]
     pub expanded: bool,
+    /// Entry of the library it was made for: `country/fr`
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preset: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -153,7 +161,7 @@ fn is_shortcut(value: &str) -> bool {
 }
 
 /// Strips control characters (except tab and newline) and trims.
-fn clean_text(value: &Value, max: usize) -> String {
+pub fn clean_text(value: &Value, max: usize) -> String {
     let text: String = value
         .as_str()
         .unwrap_or_default()
@@ -163,7 +171,7 @@ fn clean_text(value: &Value, max: usize) -> String {
     text.trim().chars().take(max).collect()
 }
 
-fn new_id() -> String {
+pub fn new_id() -> String {
     uuid::Uuid::new_v4().to_string()
 }
 
@@ -226,7 +234,7 @@ fn migrate(filters: &mut [Filter]) {
     }
 }
 
-fn shipped_filters() -> Vec<Filter> {
+pub fn shipped_filters() -> Vec<Filter> {
     default_filters()
         .into_iter()
         .map(|f| Filter {
@@ -240,6 +248,7 @@ fn shipped_filters() -> Vec<Filter> {
             case_sensitive: f.case_sensitive,
             category: f.category,
             folder: None,
+            preset: None,
         })
         .collect()
 }
@@ -250,14 +259,17 @@ struct Stored<'a> {
     schema_version: u32,
     filters: &'a [Filter],
     custom_folders: &'a [Folder],
+    templates: &'a [Template],
     settings: &'a Settings,
 }
 
 pub struct Manager {
     path: PathBuf,
     locales: Vec<&'static str>,
-    filters: Vec<Filter>,
-    folders: Vec<Folder>,
+    pub filters: Vec<Filter>,
+    pub folders: Vec<Folder>,
+    /// Made or imported by the user (see library.rs)
+    pub templates: Vec<Template>,
     settings: Settings,
 }
 
@@ -291,6 +303,7 @@ impl Manager {
                 .collect()
         }
         let folders = entries(stored["customFolders"].take());
+        let templates = entries(stored["templates"].take());
         let mut filters: Vec<Filter> = entries(stored["filters"].take());
         if filters.is_empty() {
             filters = shipped_filters();
@@ -302,6 +315,7 @@ impl Manager {
             locales,
             filters,
             folders,
+            templates,
             settings,
         };
         manager.save();
@@ -312,11 +326,12 @@ impl Manager {
         &self.path
     }
 
-    fn save(&self) {
+    pub fn save(&self) {
         let stored = Stored {
             schema_version: SCHEMA_VERSION,
             filters: &self.filters,
             custom_folders: &self.folders,
+            templates: &self.templates,
             settings: &self.settings,
         };
         if let Err(error) = write_json(&self.path, &stored) {
@@ -344,7 +359,12 @@ impl Manager {
     /// The rules in the order they are applied.
     pub fn rules(&self) -> Vec<Rule> {
         let mut filters: Vec<&Filter> = self.filters.iter().collect();
-        in_match_order(&mut filters, |f| f.description_key.as_deref());
+        in_match_order(&mut filters, |f| {
+            // The phone numbers of a country are as broad as the default ones
+            let is_phone = f.preset.as_ref().is_some_and(|p| p.ends_with("/phone"));
+            let phone = is_phone.then_some("filters.personal.phone");
+            f.description_key.as_deref().or(phone)
+        });
         filters
             .into_iter()
             .map(|f| Rule {
@@ -358,7 +378,7 @@ impl Manager {
             .collect()
     }
 
-    fn validated(&self, input: &Value, base: Option<&Filter>) -> Result<Filter, Invalid> {
+    pub fn validated(&self, input: &Value, base: Option<&Filter>) -> Result<Filter, Invalid> {
         let input = input.as_object().ok_or(Invalid("invalidInput"))?;
         let mut f = base.cloned().unwrap_or_else(|| Filter {
             id: new_id(),
@@ -371,6 +391,7 @@ impl Manager {
             case_sensitive: false,
             category: custom_category(),
             folder: None,
+            preset: None,
         });
         let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
         for (key, value) in input {
@@ -420,21 +441,6 @@ impl Manager {
         Ok(())
     }
 
-    /// Bulk import (templates). Invalid entries are skipped, not fatal.
-    pub fn add_filters(&mut self, inputs: &[Value]) -> (usize, usize) {
-        let before = self.filters.len();
-        for input in inputs {
-            if self.filters.len() < MAX_FILTERS
-                && let Ok(filter) = self.validated(input, None)
-            {
-                self.filters.push(filter);
-            }
-        }
-        self.save();
-        let added = self.filters.len() - before;
-        (added, inputs.len() - added)
-    }
-
     pub fn update_filter(&mut self, id: &str, updates: &Value) -> Result<(), Invalid> {
         let index = self.index_of(id)?;
         self.filters[index] = self.validated(updates, Some(&self.filters[index]))?;
@@ -471,6 +477,7 @@ impl Manager {
         let mut copy = self.filters[self.index_of(id)?].clone();
         copy.id = new_id();
         copy.folder = Some(folder.to_owned());
+        copy.preset = None;
         self.filters.push(copy);
         self.save();
         Ok(())
@@ -490,6 +497,7 @@ impl Manager {
             name,
             icon: if icon.is_empty() { "📁".into() } else { icon },
             expanded: true,
+            preset: None,
         });
         self.save();
         Ok(())
@@ -763,7 +771,7 @@ mod tests {
         m.copy_to_folder(&id, &folder).unwrap();
         assert_eq!(m.filters.len(), 113);
         let mine = json!({ "description": "d", "pattern": "a", "folder": folder });
-        assert_eq!(m.add_filters(&[mine, json!({})]), (1, 1));
+        m.add_filter(&mine).unwrap();
         assert_eq!(m.export_custom().len(), 1);
         assert_eq!(m.delete_custom(), (2, 1));
         m.delete_filters(&HashSet::from([id.as_str()]));

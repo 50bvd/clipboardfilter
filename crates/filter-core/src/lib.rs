@@ -6,6 +6,7 @@
 mod defaults;
 mod engine;
 mod literal;
+mod presets;
 mod replacement;
 mod runner;
 mod syntax;
@@ -17,4 +18,5 @@ pub use engine::{
     RuleSet, escape_regex, explain_invalid_regex, validate_pattern,
 };
 pub use literal::required_literal;
+pub use presets::{OwnFilter, Preset, PresetFilter, countries, jobs};
 pub use runner::{FilterError, FilterRunner};

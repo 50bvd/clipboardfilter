@@ -14,7 +14,7 @@ on:
         default: false
   push:
     branches: [main, develop]
-    paths: &paths ['crates/**', 'Cargo.*', 'default-filters.json', 'locales/**', 'package*.json', 'scripts/**', '.github/workflows/release.yml']
+    paths: &paths ['crates/**', 'Cargo.*', 'default-filters.json', 'locales/**', 'presets/**', 'package*.json', 'scripts/**', '.github/workflows/release.yml']
   pull_request:
     paths: *paths
 

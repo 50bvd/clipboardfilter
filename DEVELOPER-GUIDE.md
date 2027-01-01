@@ -26,6 +26,7 @@ clipboardfilter/
 │       ├── src/app.rs          # Start, windows, tray icon, notifications, command line
 │       ├── src/ipc.rs          # Commands offered to the interface
 │       ├── src/manager.rs      # Filters, folders, settings: validation, storage, migrations
+│       ├── src/library.rs      # Filters by country, by job, and the user's templates
 │       ├── src/clipboard.rs    # Reads and writes the clipboard
 │       ├── src/watcher.rs      # Automatic mode
 │       ├── src/shortcut.rs     # Global shortcut (system, GNOME, desktop portal)
@@ -38,6 +39,7 @@ clipboardfilter/
 │       ├── ui/                 # Pages of the interface (HTML and CSS)
 │       └── tauri.conf.json     # Version, identity and installers
 ├── default-filters.json        # The 112 default filters
+├── presets/                    # The filters by country and by job
 ├── locales/                    # en, fr, de, es, it
 └── scripts/                    # Prepares a distribution for the tests
 ```

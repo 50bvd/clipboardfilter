@@ -1,0 +1,383 @@
+{
+  "countries": [
+    { "id": "in", "filters": [
+      {"id": "aadhaar", "kind": "nationalId", "name": "Aadhaar", "pattern": "(?<![\\d-])(?<!\\d )[2-9]\\d{3}[ -]\\d{4}[ -]\\d{4}(?![ -]?\\d)", "replacement": "***AADHAAR***", "example": "2345 6789 0123"},
+      {"id": "aadhaar-number", "kind": "nationalId", "name": "Aadhaar, UID", "pattern": "((?:\\b(?:aadhaar|aadhar|UIDAI)|आधार)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[2-9]\\d{11})(?![A-Z0-9])", "replacement": "$1***AADHAAR***", "example": "Aadhaar: 234567890123"},
+      {"id": "voter", "kind": "voterId", "name": "EPIC", "pattern": "(\\b(?:voter|EPIC)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{3}\\d{7})(?![A-Z0-9])", "replacement": "$1***VOTER_ID***", "example": "Voter ID: ABC1234567"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z][1-9]\\d{6})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passport No: K1234567"},
+      {"id": "driving", "kind": "drivingLicense", "name": "", "pattern": "\\b[A-Z]{2}[ -]?\\d{2}[ -]?(?:19|20)\\d{2}[ -]?\\d{7}\\b", "replacement": "***DRIVING_LICENSE***", "caseSensitive": true, "example": "MH12 2011 0012345"},
+      {"id": "pan", "kind": "taxId", "name": "PAN", "pattern": "\\b[A-Z]{3}[ABCFGHJLPT][A-Z]\\d{4}[A-Z]\\b", "replacement": "***PAN***", "caseSensitive": true, "example": "ABCPE1234F"},
+      {"id": "gstin", "kind": "vat", "name": "GSTIN", "pattern": "\\b\\d{2}[A-Z]{5}\\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\\b", "replacement": "***GSTIN***", "caseSensitive": true, "example": "22AAAAA0000A1Z5"},
+      {"id": "ifsc", "kind": "bankCode", "name": "IFSC", "pattern": "\\b[A-Z]{4}0[A-Z0-9]{6}\\b", "replacement": "***IFSC***", "caseSensitive": true, "example": "SBIN0001234"},
+      {"id": "upi", "kind": "bankAccount", "name": "UPI", "pattern": "\\b[\\w.-]{2,60}@(?:ok(?:axis|sbi|hdfcbank|icici)|ybl|ibl|axl|paytm|upi)\\b", "replacement": "***UPI***", "example": "ravi.test@okaxis"},
+      {"id": "phone", "kind": "phone", "name": "+91", "pattern": "(?:\\+91[ ().-]*\\d(?:[ ().-]*\\d){9,9}\\b|\\b[6-9]\\d{4}[ -]\\d{5}\\b)", "replacement": "***PHONE***", "example": "+91 98765 43210"}
+    ] },
+    { "id": "cn", "filters": [
+      {"id": "resident", "kind": "nationalId", "name": "居民身份证", "pattern": "\\b[1-9]\\d{5}(?:18|19|20)\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{3}[\\dX]\\b", "replacement": "***CN_ID***", "example": "11010519491231002X"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "((?:\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)|护照|護照)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:E[A-Z0-9]\\d{7}|[GDSP]\\d{8})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "护照: E12345678"},
+      {"id": "uscc", "kind": "companyId", "name": "统一社会信用代码", "pattern": "\\b(?:1[1239]|5[1239]|9[123]|Y1)\\d{6}[0-9A-HJ-NPQRTUWXY]{10}\\b", "replacement": "***USCC***", "caseSensitive": true, "example": "91350100M000100Y43"},
+      {"id": "bankcard", "kind": "bankAccount", "name": "银联", "pattern": "(?<!\\d)62\\d{2}(?:[ -]?\\d{4}){3}(?:[ -]?\\d{1,3})?(?!\\d)", "replacement": "***BANK_CARD***", "example": "6222 0212 3456 7890 123"},
+      {"id": "phone", "kind": "phone", "name": "+86", "pattern": "(?:\\+86[ ().-]*\\d(?:[ ().-]*\\d){9,10}\\b|\\b1[3-9]\\d[ -]?\\d{4}[ -]?\\d{4}\\b)", "replacement": "***PHONE***", "example": "+86 138 1234 5678"}
+    ] },
+    { "id": "us", "filters": [
+      {"default": "filters.finance.ssnUsa", "example": "078-05-1120"},
+      {"default": "filters.finance.itinUsa", "example": "912-70-1234"},
+      {"default": "filters.finance.einUsa", "example": "12-3456789"},
+      {"id": "medicare", "kind": "healthId", "name": "Medicare (MBI)", "pattern": "\\b[1-9][AC-HJKMNP-RT-Y][AC-HJKMNP-RT-Y0-9]\\d-?[AC-HJKMNP-RT-Y][AC-HJKMNP-RT-Y0-9]\\d-?[AC-HJKMNP-RT-Y]{2}\\d{2}\\b", "replacement": "***MEDICARE***", "caseSensitive": true, "example": "1EG4-TE5-MK73"},
+      {"id": "npi", "kind": "healthId", "name": "NPI", "pattern": "(\\b(?:NPI)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[12]\\d{9})(?![A-Z0-9])", "replacement": "$1***NPI***", "example": "NPI: 1234567893"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]?\\d{8,9})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passport number: 123456789"},
+      {"id": "driving", "kind": "drivingLicense", "name": "", "pattern": "(\\b(?:driver\\'?s? licen[sc]e|DL ?(?:#|no|number))[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{0,2}\\d{5,13})(?![A-Z0-9])", "replacement": "$1***DRIVING_LICENSE***", "example": "Driver's license: D1234567"},
+      {"id": "routing", "kind": "bankCode", "name": "ABA routing", "pattern": "(\\b(?:routing|ABA)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:(?:0\\d|1[0-2]|2[1-9]|3[0-2]|6[1-9]|7[0-2]|80)\\d{7})(?![A-Z0-9])", "replacement": "$1***ROUTING***", "example": "Routing number: 021000021"},
+      {"id": "account", "kind": "bankAccount", "name": "", "pattern": "(\\b(?:account (?:number|no|#)|acct)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{6,17})(?![A-Z0-9])", "replacement": "$1***ACCOUNT***", "example": "Account number: 000123456789"},
+      {"id": "zip", "kind": "postalCode", "name": "ZIP+4", "pattern": "\\b(A[LKZR]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY]) \\d{5}(?:-\\d{4})?\\b", "replacement": "$1 *****", "caseSensitive": true, "example": "Washington, DC 20500"},
+      {"id": "phone", "kind": "phone", "name": "+1", "pattern": "(?<![\\d-])(?:\\+?1[ .-]?)?(?:\\([2-9]\\d{2}\\) ?|[2-9]\\d{2}[ .-])[2-9]\\d{2}[ .-]\\d{4}\\b", "replacement": "***PHONE***", "example": "(202) 555-0143"}
+    ] },
+    { "id": "id", "filters": [
+      {"id": "nik", "kind": "nationalId", "name": "NIK, KTP", "pattern": "(\\b(?:NIK|KTP|KK)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{16})(?![A-Z0-9])", "replacement": "$1***NIK***", "example": "NIK: 3171234567890123"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort|paspor)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]\\d{7}|[A-Z]{2}\\d{6})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Paspor: A1234567"},
+      {"id": "npwp", "kind": "taxId", "name": "NPWP", "pattern": "\\b\\d{2}\\.\\d{3}\\.\\d{3}\\.\\d-\\d{3}\\.\\d{3}\\b", "replacement": "***NPWP***", "example": "01.234.567.8-901.000"},
+      {"id": "bpjs", "kind": "healthId", "name": "BPJS", "pattern": "(\\b(?:BPJS)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{11,13})(?![A-Z0-9])", "replacement": "$1***BPJS***", "example": "BPJS: 0001234567890"},
+      {"id": "nib", "kind": "companyId", "name": "NIB", "pattern": "(\\b(?:NIB)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{13})(?![A-Z0-9])", "replacement": "$1***NIB***", "example": "NIB: 1234567890123"},
+      {"id": "phone", "kind": "phone", "name": "+62", "pattern": "(?:\\+62[ ().-]*\\d(?:[ ().-]*\\d){7,11}\\b|\\b08\\d{2}[ -]\\d{4}[ -]\\d{3,4}\\b)", "replacement": "***PHONE***", "example": "+62 812-3456-7890"}
+    ] },
+    { "id": "pk", "filters": [
+      {"id": "cnic", "kind": "nationalId", "name": "CNIC, NICOP", "pattern": "\\b\\d{5}-\\d{7}-\\d\\b", "replacement": "***CNIC***", "example": "35202-1234567-1"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{2}\\d{7})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passport: AB1234567"},
+      {"id": "ntn", "kind": "taxId", "name": "NTN", "pattern": "(\\b(?:NTN)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{7}-\\d)(?![A-Z0-9])", "replacement": "$1***NTN***", "example": "NTN: 1234567-8"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bPK\\d{2}(?: ?[A-Z0-9]{4}){5}\\b", "replacement": "PK** ***IBAN***", "caseSensitive": true, "example": "PK36 SCBL 0000 0011 2345 6702"},
+      {"id": "phone", "kind": "phone", "name": "+92", "pattern": "(?:\\+92[ ().-]*\\d(?:[ ().-]*\\d){8,9}\\b|\\b03\\d{2}[ -]\\d{7}\\b)", "replacement": "***PHONE***", "example": "+92 300 1234567"}
+    ] },
+    { "id": "ng", "filters": [
+      {"id": "nin", "kind": "nationalId", "name": "NIN", "pattern": "(\\b(?:NIN|national identification number)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{11})(?![A-Z0-9])", "replacement": "$1***NIN***", "example": "NIN: 12345678901"},
+      {"id": "bvn", "kind": "bankAccount", "name": "BVN", "pattern": "(\\b(?:BVN|bank verification number)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{11})(?![A-Z0-9])", "replacement": "$1***BVN***", "example": "BVN: 22123456789"},
+      {"id": "tin", "kind": "taxId", "name": "TIN", "pattern": "(\\b(?:TIN|tax identification number|tax ID)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{8}-\\d{4}|\\d{10,13})(?![A-Z0-9])", "replacement": "$1***TIN***", "example": "TIN: 12345678-0001"},
+      {"id": "account", "kind": "bankAccount", "name": "NUBAN", "pattern": "(\\b(?:account (?:number|no)|NUBAN)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{10})(?![A-Z0-9])", "replacement": "$1***ACCOUNT***", "example": "Account number: 0123456789"},
+      {"id": "rc", "kind": "companyId", "name": "RC", "pattern": "(\\b(?:RC ?(?:number|no|:))[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{5,7})(?![A-Z0-9])", "replacement": "$1***RC***", "example": "RC number: 123456"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]\\d{8})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passport: A12345678"},
+      {"id": "phone", "kind": "phone", "name": "+234", "pattern": "(?:\\+234[ ().-]*\\d(?:[ ().-]*\\d){8,9}\\b|\\b0[789][01]\\d[ -]?\\d{3}[ -]?\\d{4}\\b)", "replacement": "***PHONE***", "example": "+234 803 123 4567"}
+    ] },
+    { "id": "br", "filters": [
+      {"id": "cpf", "kind": "taxId", "name": "CPF", "pattern": "\\b\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}\\b", "replacement": "***CPF***", "example": "123.456.789-09"},
+      {"id": "cpf-number", "kind": "taxId", "name": "CPF", "pattern": "(\\b(?:CPF)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{11})(?![A-Z0-9])", "replacement": "$1***CPF***", "example": "CPF: 12345678909"},
+      {"id": "rg", "kind": "nationalId", "name": "RG", "pattern": "\\b\\d{2}\\.\\d{3}\\.\\d{3}-[\\dX]\\b", "replacement": "***RG***", "example": "12.345.678-9"},
+      {"id": "cnh", "kind": "drivingLicense", "name": "CNH", "pattern": "(\\b(?:CNH|habilita[çc][ãa]o)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{11})(?![A-Z0-9])", "replacement": "$1***CNH***", "example": "CNH: 12345678900"},
+      {"id": "voter", "kind": "voterId", "name": "Título de eleitor", "pattern": "(\\b(?:t[íi]tulo (?:de eleitor|eleitoral))[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{4} ?\\d{4} ?\\d{4})(?![A-Z0-9])", "replacement": "$1***TITULO_ELEITOR***", "example": "Título de eleitor: 1234 5678 9012"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{2}\\d{6})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passaporte: AB123456"},
+      {"id": "pis", "kind": "socialSecurity", "name": "PIS, PASEP, NIS", "pattern": "\\b\\d{3}\\.\\d{5}\\.\\d{2}-\\d\\b", "replacement": "***PIS***", "example": "120.12345.67-8"},
+      {"id": "cns", "kind": "healthId", "name": "CNS, Cartão SUS", "pattern": "(\\b(?:CNS|SUS)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[1-9]\\d{2} ?\\d{4} ?\\d{4} ?\\d{4})(?![A-Z0-9])", "replacement": "$1***CNS***", "example": "Cartão SUS: 898 0012 3456 7890"},
+      {"id": "cnpj", "kind": "companyId", "name": "CNPJ", "pattern": "\\b[0-9A-Z]{2}\\.[0-9A-Z]{3}\\.[0-9A-Z]{3}/[0-9A-Z]{4}-\\d{2}\\b", "replacement": "***CNPJ***", "caseSensitive": true, "example": "12.345.678/0001-95"},
+      {"id": "pix", "kind": "bankAccount", "name": "Pix", "pattern": "(\\b(?:pix)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})(?![A-Z0-9])", "replacement": "$1***PIX***", "example": "Chave Pix: 123e4567-e89b-12d3-a456-426655440000"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bBR\\d{2}(?: ?[A-Z0-9]{4}){6} ?[A-Z0-9]{1}\\b", "replacement": "BR** ***IBAN***", "caseSensitive": true, "example": "BR15 0000 0000 0000 1093 2840 814P 2"},
+      {"id": "cep", "kind": "postalCode", "name": "CEP", "pattern": "(\\b(?:CEP)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{5}-?\\d{3})(?![A-Z0-9])", "replacement": "$1***CEP***", "example": "CEP 01310-100"},
+      {"id": "phone", "kind": "phone", "name": "+55", "pattern": "(?:\\+55[ ().-]*\\d(?:[ ().-]*\\d){9,10}\\b|(?:\\([1-9]\\d\\) ?|\\b[1-9]\\d )9?\\d{4}-\\d{4}\\b)", "replacement": "***PHONE***", "example": "+55 11 91234-5678"}
+    ] },
+    { "id": "bd", "filters": [
+      {"id": "nid", "kind": "nationalId", "name": "NID", "pattern": "((?:\\b(?:NID|national ID)|জাতীয় পরিচয়পত্র)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{17}|\\d{13}|\\d{10})(?![A-Z0-9])", "replacement": "$1***NID***", "example": "NID: 1234567890"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{1,2}\\d{7,8})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passport: A01234567"},
+      {"id": "tin", "kind": "taxId", "name": "e-TIN", "pattern": "((?:e-?)?TIN[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{12})(?![A-Z0-9])", "replacement": "$1***TIN***", "example": "TIN: 123456789012"},
+      {"id": "bin", "kind": "vat", "name": "BIN", "pattern": "(\\b(?:BIN)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{9}-\\d{4})(?![A-Z0-9])", "replacement": "$1***BIN***", "example": "BIN: 000123456-0101"},
+      {"id": "phone", "kind": "phone", "name": "+880", "pattern": "(?:\\+880[ ().-]*\\d(?:[ ().-]*\\d){8,9}\\b|\\b01[3-9]\\d{2}[ -]?\\d{6}\\b)", "replacement": "***PHONE***", "example": "+880 1712-345678"}
+    ] },
+    { "id": "ru", "filters": [
+      {"id": "passport", "kind": "passport", "name": "Паспорт РФ", "pattern": "((?:\\b(?:passport)|паспорт)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{2} ?\\d{2} ?(?:№ ?)?\\d{6}|\\d{2} ?№? ?\\d{7})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Паспорт: 45 08 123456"},
+      {"id": "snils", "kind": "socialSecurity", "name": "СНИЛС", "pattern": "\\b\\d{3}-\\d{3}-\\d{3}[ -]\\d{2}\\b", "replacement": "***SNILS***", "example": "112-233-445 95"},
+      {"id": "inn", "kind": "taxId", "name": "ИНН", "pattern": "((?:\\b(?:INN)|ИНН)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{12}|\\d{10})(?![A-Z0-9])", "replacement": "$1***INN***", "example": "ИНН 7707083893"},
+      {"id": "ogrn", "kind": "companyId", "name": "ОГРН", "pattern": "((?:\\b(?:OGRN)|ОГРН)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{15}|\\d{13})(?![A-Z0-9])", "replacement": "$1***OGRN***", "example": "ОГРН 1027700132195"},
+      {"id": "oms", "kind": "healthId", "name": "Полис ОМС", "pattern": "((?:\\b(?:OMS)|ОМС|полис)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{16}|\\d{4} ?\\d{4} ?\\d{4} ?\\d{4})(?![A-Z0-9])", "replacement": "$1***OMS***", "example": "Полис ОМС: 1234 5678 9012 3456"},
+      {"id": "account", "kind": "bankAccount", "name": "Расчётный счёт", "pattern": "\\b40[578]\\d{17}\\b", "replacement": "***ACCOUNT***", "example": "40702810900000012345"},
+      {"id": "bik", "kind": "bankCode", "name": "БИК", "pattern": "((?:\\b(?:BIK)|БИК)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:0[14]\\d{7})(?![A-Z0-9])", "replacement": "$1***BIK***", "example": "БИК 044525225"},
+      {"id": "phone", "kind": "phone", "name": "+7", "pattern": "(?:\\+7|(?<!\\d)8)[ -]?(?:\\([3489]\\d{2}\\)|[3489]\\d{2})[ -]?\\d{3}[ -]?\\d{2}[ -]?\\d{2}(?!\\d)", "replacement": "***PHONE***", "example": "+7 (912) 345-67-89"}
+    ] },
+    { "id": "mx", "filters": [
+      {"id": "curp", "kind": "nationalId", "name": "CURP", "pattern": "\\b[A-Z][AEIOUX][A-Z]{2}\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])[HMX][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z\\d]\\d\\b", "replacement": "***CURP***", "example": "BADD110313HCMLNS09"},
+      {"id": "ine", "kind": "voterId", "name": "Clave de elector (INE)", "pattern": "\\b[A-Z]{6}\\d{8}[HM]\\d{3}\\b", "replacement": "***INE***", "example": "GMVLMR80070501M100"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]\\d{8})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Pasaporte: G12345678"},
+      {"id": "rfc", "kind": "taxId", "name": "RFC", "pattern": "(?<![A-Z0-9Ñ&])[A-ZÑ&]{3,4}\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])[A-Z\\d]{2}[A\\d]\\b", "replacement": "***RFC***", "example": "GODE561231GR8"},
+      {"id": "nss", "kind": "socialSecurity", "name": "NSS (IMSS)", "pattern": "(\\b(?:NSS|IMSS|seguro social)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{11}|\\d{2}[ -]\\d{2}[ -]\\d{2}[ -]\\d{4}[ -]\\d)(?![A-Z0-9])", "replacement": "$1***NSS***", "example": "NSS: 12345678903"},
+      {"id": "clabe", "kind": "bankAccount", "name": "CLABE", "pattern": "(\\b(?:CLABE)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{18})(?![A-Z0-9])", "replacement": "$1***CLABE***", "example": "CLABE: 032180000118359719"},
+      {"id": "phone", "kind": "phone", "name": "+52", "pattern": "(?:\\+52[ ().-]*\\d(?:[ ().-]*\\d){9,10}\\b|\\b(?:55|56|33|81) \\d{4} \\d{4}\\b)", "replacement": "***PHONE***", "example": "+52 55 1234 5678"}
+    ] },
+    { "id": "jp", "filters": [
+      {"id": "mynumber", "kind": "nationalId", "name": "マイナンバー", "pattern": "((?:\\b(?:my ?number)|マイナンバー|個人番号)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{4}[ -]?\\d{4}[ -]?\\d{4})(?![A-Z0-9])", "replacement": "$1***MY_NUMBER***", "example": "マイナンバー: 1234 5678 9012"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "((?:\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)|旅券|パスポート)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{2}\\d{7})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "旅券番号: TK1234567"},
+      {"id": "driving", "kind": "drivingLicense", "name": "運転免許証", "pattern": "((?:運転免許|免許証)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{12})(?![A-Z0-9])", "replacement": "$1***DRIVING_LICENSE***", "example": "運転免許証番号 123456789012"},
+      {"id": "health", "kind": "healthId", "name": "保険者番号", "pattern": "((?:保険者番号|被保険者)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{6,8})(?![A-Z0-9])", "replacement": "$1***HEALTH_INSURANCE***", "example": "保険者番号: 06123456"},
+      {"id": "corporate", "kind": "companyId", "name": "法人番号", "pattern": "((?:\\b(?:corporate number)|法人番号)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{13})(?![A-Z0-9])", "replacement": "$1***CORPORATE_NUMBER***", "example": "法人番号 1234567890123"},
+      {"id": "invoice", "kind": "vat", "name": "適格請求書", "pattern": "\\bT\\d{13}\\b", "replacement": "***INVOICE_NUMBER***", "caseSensitive": true, "example": "T1234567890123"},
+      {"id": "postal", "kind": "postalCode", "name": "〒", "pattern": "〒 ?\\d{3}-?\\d{4}(?!\\d)", "replacement": "〒***-****", "example": "〒100-0001"},
+      {"id": "phone", "kind": "phone", "name": "+81", "pattern": "(?:\\+81[ ().-]*\\d(?:[ ().-]*\\d){8,9}\\b|\\b0\\d{1,3}-\\d{2,4}-\\d{4}\\b)", "replacement": "***PHONE***", "example": "+81 90-1234-5678"}
+    ] },
+    { "id": "ph", "filters": [
+      {"id": "philsys", "kind": "nationalId", "name": "PhilSys (PCN, PSN)", "pattern": "(\\b(?:PhilSys|PCN|PSN|national ID)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{4}-?\\d{4}-?\\d{4}-?\\d{4})(?![A-Z0-9])", "replacement": "$1***PHILSYS***", "example": "PhilSys: 1234-5678-9012-3456"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]\\d{7}[A-Z]?|[A-Z]{2}\\d{7})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passport: P1234567A"},
+      {"id": "tin", "kind": "taxId", "name": "TIN", "pattern": "(\\b(?:TIN)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{3}-\\d{3}-\\d{3}(?:-\\d{3,5})?)(?![A-Z0-9])", "replacement": "$1***TIN***", "example": "TIN: 123-456-789-000"},
+      {"id": "sss", "kind": "socialSecurity", "name": "SSS", "pattern": "\\b\\d{2}-\\d{7}-\\d\\b", "replacement": "***SSS***", "example": "34-1234567-8"},
+      {"id": "philhealth", "kind": "healthId", "name": "PhilHealth", "pattern": "\\b\\d{2}-\\d{9}-\\d\\b", "replacement": "***PHILHEALTH***", "example": "12-345678901-2"},
+      {"id": "umid", "kind": "nationalId", "name": "UMID", "pattern": "\\b\\d{4}-\\d{7}-\\d\\b", "replacement": "***UMID***", "example": "0111-1234567-8"},
+      {"id": "pagibig", "kind": "socialSecurity", "name": "Pag-IBIG", "pattern": "(\\b(?:pag-?ibig)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{4}-?\\d{4}-?\\d{4})(?![A-Z0-9])", "replacement": "$1***PAGIBIG***", "example": "Pag-IBIG: 1234-5678-9012"},
+      {"id": "phone", "kind": "phone", "name": "+63", "pattern": "(?:\\+63[ ().-]*\\d(?:[ ().-]*\\d){8,9}\\b|\\b09\\d{2}[ -]\\d{3}[ -]?\\d{4}\\b)", "replacement": "***PHONE***", "example": "+63 917 123 4567"}
+    ] },
+    { "id": "eg", "filters": [
+      {"id": "national", "kind": "nationalId", "name": "الرقم القومي", "pattern": "\\b[23]\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{7}\\b", "replacement": "***EG_ID***", "example": "29001011234567"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "((?:\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)|جواز)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]\\d{8})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passport: A12345678"},
+      {"id": "tax", "kind": "taxId", "name": "", "pattern": "((?:\\b(?:tax (?:ID|number|registration))|الرقم الضريبي|التسجيل الضريبي)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{3}-\\d{3}-\\d{3}|\\d{9})(?![A-Z0-9])", "replacement": "$1***TAX_ID***", "example": "Tax ID: 123-456-789"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bEG\\d{2}(?: ?[A-Z0-9]{4}){6} ?[A-Z0-9]{1}\\b", "replacement": "EG** ***IBAN***", "caseSensitive": true, "example": "EG38 0019 0005 0000 0000 2631 8000 2"},
+      {"id": "phone", "kind": "phone", "name": "+20", "pattern": "(?:\\+20[ ().-]*\\d(?:[ ().-]*\\d){8,9}\\b|\\b01[0125]\\d{8}\\b)", "replacement": "***PHONE***", "example": "+20 100 123 4567"}
+    ] },
+    { "id": "vn", "filters": [
+      {"id": "cccd", "kind": "nationalId", "name": "CCCD, CMND", "pattern": "(\\b(?:CCCD|CMND|c[ăa]n c[ưu][ớo]c)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{12}|\\d{9})(?![A-Z0-9])", "replacement": "$1***CCCD***", "example": "CCCD: 001090123456"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort|h[ộo] chi[ếe]u)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]\\d{7})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Hộ chiếu: B1234567"},
+      {"id": "mst", "kind": "taxId", "name": "MST", "pattern": "(\\b(?:MST|m[ãa] s[ốo] thu[ếe])[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{10}(?:-\\d{3})?)(?![A-Z0-9])", "replacement": "$1***MST***", "example": "MST: 0101234567-001"},
+      {"id": "bhxh", "kind": "socialSecurity", "name": "BHXH", "pattern": "(\\b(?:BHXH|BHYT|b[ảa]o hi[ểe]m)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:(?:[A-Z]{2}\\d)?\\d{10,12})(?![A-Z0-9])", "replacement": "$1***BHXH***", "example": "BHXH: 0123456789"},
+      {"id": "phone", "kind": "phone", "name": "+84", "pattern": "(?:\\+84[ ().-]*\\d(?:[ ().-]*\\d){8,9}\\b|\\b0[35789]\\d(?:\\d[ .-]\\d{3}[ .-]\\d{3}|[ .-]\\d{3}[ .-]\\d{2}[ .-]\\d{2})\\b)", "replacement": "***PHONE***", "example": "+84 912 345 678"}
+    ] },
+    { "id": "tr", "filters": [
+      {"id": "tckn", "kind": "nationalId", "name": "T.C. Kimlik No", "pattern": "(\\b(?:TCKN|T\\.?C\\.? ?(?:kimlik|no)|kimlik)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[1-9]\\d{10})(?![A-Z0-9])", "replacement": "$1***TCKN***", "example": "T.C. Kimlik No: 10000000146"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort|pasaport)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]\\d{8})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Pasaport: U12345678"},
+      {"id": "vkn", "kind": "taxId", "name": "VKN", "pattern": "(\\b(?:VKN|vergi)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{10})(?![A-Z0-9])", "replacement": "$1***VKN***", "example": "Vergi No: 1234567890"},
+      {"id": "mersis", "kind": "companyId", "name": "MERSİS", "pattern": "(\\b(?:mers[iİ]s)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{16})(?![A-Z0-9])", "replacement": "$1***MERSIS***", "example": "MERSIS: 0123456789012345"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bTR\\d{2}(?: ?[A-Z0-9]{4}){5} ?[A-Z0-9]{2}\\b", "replacement": "TR** ***IBAN***", "caseSensitive": true, "example": "TR33 0006 1005 1978 6457 8413 26"},
+      {"id": "phone", "kind": "phone", "name": "+90", "pattern": "(?:\\+90[ ().-]*\\d(?:[ ().-]*\\d){9,9}\\b|\\b0?5\\d{2} \\d{3} \\d{2} \\d{2}\\b)", "replacement": "***PHONE***", "example": "+90 532 123 45 67"}
+    ] },
+    { "id": "de", "filters": [
+      {"id": "idcard", "kind": "nationalId", "name": "Personalausweis", "pattern": "(\\b(?:Personalausweis|Ausweis(?:nummer|-?Nr)?)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[CFGHJKLMNPRTVWXYZ][CFGHJKLMNPRTVWXYZ0-9]{8}\\d?)(?![A-Z0-9])", "replacement": "$1***PERSONALAUSWEIS***", "example": "Ausweisnummer: L01X00T47"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[CFGHJKLMNPRTVWXYZ][CFGHJKLMNPRTVWXYZ0-9]{8}\\d?)(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Reisepass: C01X00T47"},
+      {"id": "driving", "kind": "drivingLicense", "name": "Führerschein", "pattern": "(\\b(?:F[üu]e?hrerschein)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]\\d{2}[A-Z0-9]{8})(?![A-Z0-9])", "replacement": "$1***FUEHRERSCHEIN***", "example": "Führerschein: B072RRE2I55"},
+      {"id": "steuerid", "kind": "taxId", "name": "Steuer-ID", "pattern": "(\\b(?:Steuer-?ID|Steuerliche Identifikationsnummer|Steueridentifikationsnummer|IdNr)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[1-9]\\d ?\\d{3} ?\\d{3} ?\\d{3})(?![A-Z0-9])", "replacement": "$1***STEUER_ID***", "example": "Steuer-ID: 86 095 742 719"},
+      {"id": "steuernummer", "kind": "taxId", "name": "Steuernummer", "pattern": "(?<![\\d/])\\d{2,3}/\\d{3}/\\d{4,5}(?![\\d/])", "replacement": "***STEUERNUMMER***", "example": "181/815/08155"},
+      {"id": "ust", "kind": "vat", "name": "USt-IdNr.", "pattern": "\\bDE ?\\d{9}\\b", "replacement": "***UST_ID***", "caseSensitive": true, "example": "DE123456789"},
+      {"id": "sozial", "kind": "socialSecurity", "name": "Sozialversicherungsnummer", "pattern": "\\b\\d{2} ?(?:0[1-9]|[12]\\d|3[01])(?:0[1-9]|1[0-2])\\d{2} ?[A-Z] ?\\d{3}\\b", "replacement": "***SV_NUMMER***", "caseSensitive": true, "example": "65 170839 J 003"},
+      {"id": "kv", "kind": "healthId", "name": "Krankenversichertennummer", "pattern": "(\\b(?:Krankenversicher\\w*|Versichertennummer|KVNR)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]\\d{9})(?![A-Z0-9])", "replacement": "$1***KVNR***", "example": "KVNR: A123456780"},
+      {"id": "hr", "kind": "companyId", "name": "Handelsregister", "pattern": "\\bHR[AB] ?\\d{1,6}(?: [A-Z]{1,2})?\\b", "replacement": "***HANDELSREGISTER***", "caseSensitive": true, "example": "HRB 12345 B"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bDE\\d{2}(?: ?[A-Z0-9]{4}){4} ?[A-Z0-9]{2}\\b", "replacement": "DE** ***IBAN***", "caseSensitive": true, "example": "DE89 3704 0044 0532 0130 00"},
+      {"id": "phone", "kind": "phone", "name": "+49", "pattern": "(?:\\+49[ ().-]*\\d(?:[ ().-]*\\d){5,11}\\b|(?<![\\d/])0[1-9]\\d{1,4}(?: ?[/-] ?| )\\d{5,9}\\b)", "replacement": "***PHONE***", "example": "+49 30 12345678"}
+    ] },
+    { "id": "gb", "filters": [
+      {"id": "nino", "kind": "socialSecurity", "name": "National Insurance", "pattern": "\\b(?!BG|GB|NK|KN|TN|NT|ZZ)[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z] ?\\d{2} ?\\d{2} ?\\d{2} ?[A-D]\\b", "replacement": "***NINO***", "caseSensitive": true, "example": "AB 12 34 56 C"},
+      {"default": "filters.finance.utrUk", "example": "UTR: 1234567890"},
+      {"id": "vat-gb", "kind": "vat", "name": "VAT (GB)", "pattern": "\\bGB ?\\d{3} ?\\d{4} ?\\d{2}(?: ?\\d{3})?\\b", "replacement": "***VAT***", "caseSensitive": true, "example": "GB 123 4567 89"},
+      {"id": "nhs", "kind": "healthId", "name": "NHS number", "pattern": "(\\b(?:NHS)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{3}[ -]?\\d{3}[ -]?\\d{4})(?![A-Z0-9])", "replacement": "$1***NHS***", "example": "NHS number: 943 476 5919"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{9})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passport number: 123456789"},
+      {"id": "driving", "kind": "drivingLicense", "name": "DVLA", "pattern": "\\b[A-Z9]{5}\\d(?:[05][1-9]|[16][0-2])(?:0[1-9]|[12]\\d|3[01])\\d[A-Z9]{2}[A-Z0-9][A-Z]{2}\\b", "replacement": "***DRIVING_LICENCE***", "caseSensitive": true, "example": "MORGA657054SM9IJ"},
+      {"id": "company", "kind": "companyId", "name": "Companies House", "pattern": "(\\b(?:company (?:no|number|registration)|companies house|registered in England)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{8}|[A-Z]{2}\\d{6})(?![A-Z0-9])", "replacement": "$1***COMPANY_NUMBER***", "example": "Company number: 01234567"},
+      {"id": "sortcode", "kind": "bankCode", "name": "Sort code", "pattern": "(\\b(?:sort code)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{2}-\\d{2}-\\d{2}|\\d{6})(?![A-Z0-9])", "replacement": "$1***SORT_CODE***", "example": "Sort code: 20-00-00"},
+      {"id": "account", "kind": "bankAccount", "name": "", "pattern": "(\\b(?:account (?:number|no)|a/c)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{8})(?![A-Z0-9])", "replacement": "$1***ACCOUNT***", "example": "Account number: 12345678"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bGB\\d{2}(?: ?[A-Z0-9]{4}){4} ?[A-Z0-9]{2}\\b", "replacement": "GB** ***IBAN***", "caseSensitive": true, "example": "GB82 WEST 1234 5698 7654 32"},
+      {"id": "postcode", "kind": "postalCode", "name": "Postcode", "pattern": "\\b(?:[A-Z]{1,2}\\d[A-Z\\d]?|GIR) \\d[A-Z]{2}\\b", "replacement": "***POSTCODE***", "caseSensitive": true, "example": "SW1A 1AA"},
+      {"id": "phone", "kind": "phone", "name": "+44", "pattern": "(?:\\+44[ ().-]*\\d(?:[ ().-]*\\d){8,10}\\b|\\b0(?:7\\d{3} ?\\d{6}|7\\d{3} \\d{3} \\d{3}|2\\d \\d{4} \\d{4}|1\\d{2,3} \\d{3} \\d{3,4}|1\\d{3} \\d{6})\\b)", "replacement": "***PHONE***", "example": "+44 20 7946 0958"}
+    ] },
+    { "id": "fr", "filters": [
+      {"default": "filters.finance.nirFrance", "example": "1 85 05 78 006 084 91"},
+      {"id": "cni", "kind": "nationalId", "name": "CNI", "pattern": "(\\b(?:CNI|carte (?:nationale )?d['’]identit[ée]|pi[èe]ce d['’]identit[ée])[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{12}|(?=[A-Z0-9]{0,8}\\d)[A-Z0-9]{9})(?![A-Z0-9])", "replacement": "$1***CNI***", "example": "CNI : 880692310285"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{2}[A-Z]{2}\\d{5})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passeport : 12AB34567"},
+      {"id": "driving", "kind": "drivingLicense", "name": "", "pattern": "(\\b(?:permis)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{12}|\\d{2}[A-Z]{2}\\d{5})(?![A-Z0-9])", "replacement": "$1***PERMIS***", "example": "Permis n° 123456789012"},
+      {"id": "spi", "kind": "taxId", "name": "Numéro fiscal (SPI)", "pattern": "(\\b(?:num[ée]ro fiscal|SPI|r[ée]f[ée]rence fiscale)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[0-3]\\d ?\\d{2} ?\\d{3} ?\\d{3} ?\\d{3})(?![A-Z0-9])", "replacement": "$1***NUMERO_FISCAL***", "example": "Numéro fiscal : 30 23 217 600 053"},
+      {"id": "tva", "kind": "vat", "name": "TVA", "pattern": "\\bFR ?[0-9A-Z]{2} ?\\d{3} ?\\d{3} ?\\d{3}\\b", "replacement": "***TVA***", "caseSensitive": true, "example": "FR 40 123 456 824"},
+      {"default": "filters.finance.siretFrance", "example": "732 829 320 00074"},
+      {"default": "filters.finance.sirenFrance", "example": "SIREN 732 829 320"},
+      {"id": "caf", "kind": "socialSecurity", "name": "Allocataire CAF", "pattern": "(\\b(?:allocataire|CAF)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{7})(?![A-Z0-9])", "replacement": "$1***ALLOCATAIRE***", "example": "N° allocataire : 1234567"},
+      {"default": "filters.health.rppsFrance", "example": "RPPS : 10001234567"},
+      {"default": "filters.finance.ribFrance", "example": "30006 00001 12345678901 89"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bFR\\d{2}(?: ?[A-Z0-9]{4}){5} ?[A-Z0-9]{3}\\b", "replacement": "FR** ***IBAN***", "caseSensitive": true, "example": "FR76 3000 6000 0112 3456 7890 189"},
+      {"id": "plate", "kind": "plate", "name": "SIV", "pattern": "\\b[A-HJ-NP-TV-Z]{2}-\\d{3}-[A-HJ-NP-TV-Z]{2}\\b", "replacement": "***PLAQUE***", "caseSensitive": true, "example": "AB-123-CD"},
+      {"id": "phone", "kind": "phone", "name": "+33", "pattern": "(?:\\+33[ ().-]*\\d(?:[ ().-]*\\d){8,9}\\b|(?<!\\d)0[1-9](?:[ .-]?\\d{2}){4}(?!\\d))", "replacement": "***PHONE***", "example": "+33 6 12 34 56 78"}
+    ] },
+    { "id": "it", "filters": [
+      {"id": "cf", "kind": "taxId", "name": "Codice fiscale", "pattern": "\\b[A-Z]{6}\\d{2}[A-EHLMPR-T](?:[04][1-9]|[1256]\\d|[37][01])[A-Z]\\d{3}[A-Z]\\b", "replacement": "***CODICE_FISCALE***", "example": "RSSMRA85T10A562S"},
+      {"id": "cie", "kind": "nationalId", "name": "Carta d'identità (CIE)", "pattern": "\\bC[A-Z]\\d{5}[A-Z]{2}\\b", "replacement": "***CIE***", "caseSensitive": true, "example": "CA00000AA"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort|passaporto)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{2}\\d{7})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passaporto: YA1234567"},
+      {"id": "driving", "kind": "drivingLicense", "name": "Patente", "pattern": "(\\b(?:patente)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{2}\\d{7}[A-Z]|U1[A-Z0-9]{7}[A-Z])(?![A-Z0-9])", "replacement": "$1***PATENTE***", "example": "Patente: MI1234567A"},
+      {"id": "piva", "kind": "vat", "name": "Partita IVA", "pattern": "\\bIT ?\\d{11}\\b", "replacement": "***PARTITA_IVA***", "caseSensitive": true, "example": "IT12345678901"},
+      {"id": "piva-number", "kind": "vat", "name": "P. IVA", "pattern": "(\\b(?:P\\.? ?IVA|partita IVA)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{11})(?![A-Z0-9])", "replacement": "$1***PARTITA_IVA***", "example": "P. IVA 12345678901"},
+      {"id": "ts", "kind": "healthId", "name": "Tessera sanitaria", "pattern": "\\b80380\\d{15}\\b", "replacement": "***TESSERA_SANITARIA***", "example": "80380000801234567890"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bIT\\d{2}(?: ?[A-Z0-9]{4}){5} ?[A-Z0-9]{3}\\b", "replacement": "IT** ***IBAN***", "caseSensitive": true, "example": "IT60 X054 2811 1010 0000 0123 456"},
+      {"id": "plate", "kind": "plate", "name": "Targa", "pattern": "\\b[A-HJ-NPR-TV-Z]{2} ?\\d{3} ?[A-HJ-NPR-TV-Z]{2}\\b", "replacement": "***TARGA***", "caseSensitive": true, "example": "AB 123 CD"},
+      {"id": "phone", "kind": "phone", "name": "+39", "pattern": "(?:\\+39[ ().-]*\\d(?:[ ().-]*\\d){7,10}\\b|\\b3\\d{2}[ .-]\\d{3}[ .-]?\\d{4}\\b)", "replacement": "***PHONE***", "example": "+39 347 123 4567"}
+    ] },
+    { "id": "za", "filters": [
+      {"id": "national", "kind": "nationalId", "name": "", "pattern": "\\b(?!1[5-9]\\d{11}\\b)\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01]) ?\\d{4} ?[01]\\d{2}\\b", "replacement": "***ZA_ID***", "example": "800101 5009 087"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]\\d{8})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passport: A12345678"},
+      {"id": "tax", "kind": "taxId", "name": "SARS", "pattern": "(\\b(?:tax (?:reference|ref|number|no)|SARS)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[0-39]\\d{9})(?![A-Z0-9])", "replacement": "$1***TAX_NUMBER***", "example": "Tax number: 0123456789"},
+      {"id": "vat", "kind": "vat", "name": "", "pattern": "(\\b(?:VAT)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:4\\d{9})(?![A-Z0-9])", "replacement": "$1***VAT***", "example": "VAT No: 4123456789"},
+      {"id": "company", "kind": "companyId", "name": "CIPC", "pattern": "\\b(?:19|20)\\d{2}/\\d{6}/\\d{2}\\b", "replacement": "***COMPANY_NUMBER***", "example": "2012/123456/07"},
+      {"id": "phone", "kind": "phone", "name": "+27", "pattern": "(?:\\+27[ ().-]*\\d(?:[ ().-]*\\d){8,8}\\b|\\b0[1-8]\\d \\d{3} \\d{4}\\b)", "replacement": "***PHONE***", "example": "+27 82 123 4567"}
+    ] },
+    { "id": "kr", "filters": [
+      {"id": "rrn", "kind": "nationalId", "name": "주민등록번호", "pattern": "\\b\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])-[1-8]\\d{6}\\b", "replacement": "***RRN***", "example": "900101-1234567"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "((?:\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)|여권)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]\\d{8}|[A-Z]\\d{3}[A-Z]\\d{4})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "여권번호: M12345678"},
+      {"id": "driving", "kind": "drivingLicense", "name": "운전면허", "pattern": "\\b\\d{2}-\\d{2}-\\d{6}-\\d{2}\\b", "replacement": "***DRIVING_LICENSE***", "example": "11-12-123456-01"},
+      {"id": "business", "kind": "companyId", "name": "사업자등록번호", "pattern": "\\b\\d{3}-\\d{2}-\\d{5}\\b", "replacement": "***BUSINESS_NUMBER***", "example": "123-45-67890"},
+      {"id": "account", "kind": "bankAccount", "name": "계좌번호", "pattern": "(계좌[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{2,6}-\\d{2,6}-\\d{2,8}(?:-\\d{1,3})?)(?![A-Z0-9])", "replacement": "$1***ACCOUNT***", "example": "계좌번호: 110-123-456789"},
+      {"id": "phone", "kind": "phone", "name": "+82", "pattern": "(?:\\+82[ ().-]*\\d(?:[ ().-]*\\d){7,9}\\b|\\b01[016789]-\\d{3,4}-\\d{4}\\b)", "replacement": "***PHONE***", "example": "+82 10-1234-5678"}
+    ] },
+    { "id": "es", "filters": [
+      {"id": "dni", "kind": "nationalId", "name": "DNI, NIF", "pattern": "\\b\\d{8}[ -]?[A-HJ-NP-TV-Z]\\b", "replacement": "***DNI***", "caseSensitive": true, "example": "12345678Z"},
+      {"id": "nie", "kind": "residencePermit", "name": "NIE", "pattern": "\\b[XYZ][ -]?\\d{7}[ -]?[A-HJ-NP-TV-Z]\\b", "replacement": "***NIE***", "caseSensitive": true, "example": "X1234567L"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{2,3}\\d{6})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Pasaporte: AAA123456"},
+      {"id": "cif", "kind": "companyId", "name": "CIF", "pattern": "\\b[ABCDEFGHJNPQRSUVW]-?\\d{7}[0-9A-J]\\b", "replacement": "***CIF***", "caseSensitive": true, "example": "B12345674"},
+      {"id": "iva", "kind": "vat", "name": "NIF-IVA", "pattern": "\\bES ?[A-Z0-9]\\d{7}[A-Z0-9]\\b", "replacement": "***NIF_IVA***", "caseSensitive": true, "example": "ESB12345674"},
+      {"id": "nuss", "kind": "socialSecurity", "name": "NUSS", "pattern": "\\b\\d{2}[ /-]\\d{8}[ /-]\\d{2}\\b", "replacement": "***NUSS***", "example": "28/12345678/40"},
+      {"id": "plate", "kind": "plate", "name": "Matrícula", "pattern": "(\\b(?:matr[íi]cula)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{4}[ -]?[B-DF-HJ-NP-TV-Z]{3})(?![A-Z0-9])", "replacement": "$1***MATRICULA***", "example": "Matrícula: 1234 BCD"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bES\\d{2}(?: ?[A-Z0-9]{4}){5}\\b", "replacement": "ES** ***IBAN***", "caseSensitive": true, "example": "ES91 2100 0418 4502 0005 1332"},
+      {"id": "phone", "kind": "phone", "name": "+34", "pattern": "(?:\\+34[ ().-]*\\d(?:[ ().-]*\\d){8,8}\\b|\\b[6-9]\\d{2} \\d{2} \\d{2} \\d{2}\\b)", "replacement": "***PHONE***", "example": "+34 612 345 678"}
+    ] },
+    { "id": "co", "filters": [
+      {"id": "cedula", "kind": "nationalId", "name": "Cédula de ciudadanía", "pattern": "(\\b(?:c[ée]dula|C\\.?C\\.?(?= )|cedula)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{1,3}(?:\\.\\d{3}){2,3}|\\d{6,10})(?![A-Z0-9])", "replacement": "$1***CEDULA***", "example": "Cédula: 1.020.345.678"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{2}\\d{6})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Pasaporte: AN123456"},
+      {"id": "nit", "kind": "taxId", "name": "NIT", "pattern": "\\b\\d{3}\\.\\d{3}\\.\\d{3}-\\d\\b", "replacement": "***NIT***", "example": "900.123.456-7"},
+      {"id": "nit-number", "kind": "taxId", "name": "NIT", "pattern": "(\\b(?:NIT)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{9}(?:-?\\d)?)(?![A-Z0-9])", "replacement": "$1***NIT***", "example": "NIT 900123456-7"},
+      {"id": "phone", "kind": "phone", "name": "+57", "pattern": "(?:\\+57[ ().-]*\\d(?:[ ().-]*\\d){9,9}\\b|\\b3[0-5]\\d \\d{3} \\d{4}\\b)", "replacement": "***PHONE***", "example": "+57 300 123 4567"}
+    ] },
+    { "id": "ar", "filters": [
+      {"id": "dni", "kind": "nationalId", "name": "DNI", "pattern": "(\\b(?:DNI|documento)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{1,2}\\.?\\d{3}\\.?\\d{3})(?![A-Z0-9])", "replacement": "$1***DNI***", "example": "DNI: 12.345.678"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{3}\\d{6})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Pasaporte: AAA123456"},
+      {"id": "cuit", "kind": "taxId", "name": "CUIT, CUIL", "pattern": "\\b(?:2[03-7]|3[034])-\\d{8}-\\d\\b", "replacement": "***CUIT***", "example": "20-12345678-6"},
+      {"id": "cuit-number", "kind": "taxId", "name": "CUIT, CUIL", "pattern": "(\\b(?:CUI[TL])[^\\n]{0,20}?)(?<![A-Z0-9*])(?:(?:2[03-7]|3[034])\\d{9})(?![A-Z0-9])", "replacement": "$1***CUIT***", "example": "CUIT 20123456786"},
+      {"id": "cbu", "kind": "bankAccount", "name": "CBU, CVU", "pattern": "(\\b(?:CBU|CVU)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{22})(?![A-Z0-9])", "replacement": "$1***CBU***", "example": "CBU: 2850590940090418135201"},
+      {"id": "phone", "kind": "phone", "name": "+54", "pattern": "(?:\\+54[ ().-]*\\d(?:[ ().-]*\\d){9,10}\\b|\\b11 \\d{4}-\\d{4}\\b)", "replacement": "***PHONE***", "example": "+54 9 11 1234-5678"}
+    ] },
+    { "id": "dz", "filters": [
+      {"id": "nin", "kind": "nationalId", "name": "NIN", "pattern": "((?:\\b(?:NIN|identification nationale?)|الرقم التعريفي)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{18})(?![A-Z0-9])", "replacement": "$1***NIN***", "example": "NIN : 109900123456780001"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "((?:\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)|جواز)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{9})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passeport : 123456789"},
+      {"id": "nif", "kind": "taxId", "name": "NIF", "pattern": "(\\b(?:NIF)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{20}|\\d{15})(?![A-Z0-9])", "replacement": "$1***NIF***", "example": "NIF : 000016001234567"},
+      {"id": "nis", "kind": "companyId", "name": "NIS", "pattern": "(\\b(?:NIS)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{15})(?![A-Z0-9])", "replacement": "$1***NIS***", "example": "NIS : 000016001234567"},
+      {"id": "cnas", "kind": "socialSecurity", "name": "CNAS, Chifa", "pattern": "(\\b(?:CNAS|CASNOS|chifa|s[ée]curit[ée] sociale)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{2} ?\\d{4} ?\\d{4} ?\\d{2})(?![A-Z0-9])", "replacement": "$1***SECU***", "example": "N° sécurité sociale : 90 1234 5678 12"},
+      {"id": "rib", "kind": "bankAccount", "name": "RIB, CCP", "pattern": "(\\b(?:RIB|RIP|CCP)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{20}|\\d{6,10}(?: cl[ée] ?\\d{2})?)(?![A-Z0-9])", "replacement": "$1***RIB***", "example": "RIB : 00200012345678901234"},
+      {"id": "phone", "kind": "phone", "name": "+213", "pattern": "(?:\\+213[ ().-]*\\d(?:[ ().-]*\\d){7,8}\\b|(?<!\\d)0[5-7]\\d{2}(?: \\d{2}){3}(?!\\d))", "replacement": "***PHONE***", "example": "+213 551 23 45 67"}
+    ] },
+    { "id": "ca", "filters": [
+      {"id": "sin", "kind": "socialSecurity", "name": "SIN, NAS", "pattern": "(?<![\\d-])\\d{3}-\\d{3}-\\d{3}(?![\\d-])", "replacement": "***SIN***", "example": "046-454-286"},
+      {"id": "sin-number", "kind": "socialSecurity", "name": "SIN, NAS", "pattern": "(\\b(?:SIN|NAS|social insurance|assurance sociale)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{3} ?\\d{3} ?\\d{3})(?![A-Z0-9])", "replacement": "$1***SIN***", "example": "SIN: 046 454 286"},
+      {"id": "ramq", "kind": "healthId", "name": "RAMQ (Québec)", "pattern": "\\b[A-Z]{4} ?\\d{4} ?\\d{4}\\b", "replacement": "***RAMQ***", "caseSensitive": true, "example": "TREM 7804 1530"},
+      {"id": "health", "kind": "healthId", "name": "OHIP, PHN", "pattern": "(\\b(?:health card|OHIP|PHN)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{4}[ -]?\\d{3}[ -]?\\d{3}(?:[ -]?[A-Z]{2})?)(?![A-Z0-9])", "replacement": "$1***HEALTH_CARD***", "example": "Health card: 1234-567-890-AB"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{2}\\d{6}|[A-Z]\\d{6}[A-Z]{2})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passport: AB123456"},
+      {"id": "bn", "kind": "companyId", "name": "BN, NE", "pattern": "\\b\\d{9} ?(?:RT|RP|RC|RM) ?\\d{4}\\b", "replacement": "***BN***", "caseSensitive": true, "example": "123456789 RT0001"},
+      {"id": "postal", "kind": "postalCode", "name": "", "pattern": "\\b[ABCEGHJ-NPRSTVXY]\\d[ABCEGHJ-NPRSTV-Z][ -]\\d[ABCEGHJ-NPRSTV-Z]\\d\\b", "replacement": "***POSTAL_CODE***", "caseSensitive": true, "example": "K1A 0B1"},
+      {"id": "phone", "kind": "phone", "name": "+1", "pattern": "(?<![\\d-])(?:\\+?1[ .-]?)?(?:\\([2-9]\\d{2}\\) ?|[2-9]\\d{2}[ .-])[2-9]\\d{2}[ .-]\\d{4}\\b", "replacement": "***PHONE***", "example": "(613) 555-0143"}
+    ] },
+    { "id": "pl", "filters": [
+      {"id": "pesel", "kind": "nationalId", "name": "PESEL", "pattern": "(\\b(?:PESEL)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{11})(?![A-Z0-9])", "replacement": "$1***PESEL***", "example": "PESEL: 44051401359"},
+      {"id": "idcard", "kind": "nationalId", "name": "Dowód osobisty", "pattern": "(\\b(?:dow[óo]d)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{3} ?\\d{6})(?![A-Z0-9])", "replacement": "$1***DOWOD***", "example": "Dowód osobisty: ABC 123456"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort|paszport)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{2} ?\\d{7})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Paszport: AB1234567"},
+      {"id": "nip", "kind": "taxId", "name": "NIP", "pattern": "\\b\\d{3}-\\d{3}-\\d{2}-\\d{2}\\b|\\bPL ?\\d{10}\\b", "replacement": "***NIP***", "example": "123-456-32-18"},
+      {"id": "nip-number", "kind": "taxId", "name": "NIP", "pattern": "(\\b(?:NIP)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{10}|\\d{3}-\\d{2}-\\d{2}-\\d{3})(?![A-Z0-9])", "replacement": "$1***NIP***", "example": "NIP: 1234563218"},
+      {"id": "regon", "kind": "companyId", "name": "REGON", "pattern": "(\\b(?:REGON)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{14}|\\d{9})(?![A-Z0-9])", "replacement": "$1***REGON***", "example": "REGON: 123456785"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bPL\\d{2}(?: ?[A-Z0-9]{4}){6}\\b", "replacement": "PL** ***IBAN***", "caseSensitive": true, "example": "PL61 1090 1014 0000 0712 1981 2874"},
+      {"id": "phone", "kind": "phone", "name": "+48", "pattern": "\\+48[ ().-]*\\d(?:[ ().-]*\\d){8,8}\\b", "replacement": "***PHONE***", "example": "+48 512 345 678"}
+    ] },
+    { "id": "ua", "filters": [
+      {"id": "rnokpp", "kind": "taxId", "name": "РНОКПП, ІПН", "pattern": "((?:\\b(?:RNOKPP)|РНОКПП|ІПН|ИНН)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{10})(?![A-Z0-9])", "replacement": "$1***RNOKPP***", "example": "РНОКПП: 1234567890"},
+      {"id": "passport", "kind": "passport", "name": "Паспорт", "pattern": "((?:\\b(?:passport)|паспорт)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[А-ЯІЇЄ]{2} ?\\d{6}|\\d{9}|[A-Z]{2}\\d{6})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Паспорт: АВ 123456"},
+      {"id": "unzr", "kind": "nationalId", "name": "УНЗР", "pattern": "\\b(?:19|20)\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])-\\d{5}\\b", "replacement": "***UNZR***", "example": "19900101-12345"},
+      {"id": "edrpou", "kind": "companyId", "name": "ЄДРПОУ", "pattern": "((?:\\b(?:EDRPOU)|ЄДРПОУ)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{8})(?![A-Z0-9])", "replacement": "$1***EDRPOU***", "example": "ЄДРПОУ 12345678"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bUA\\d{2}(?: ?[A-Z0-9]{4}){6} ?[A-Z0-9]{1}\\b", "replacement": "UA** ***IBAN***", "caseSensitive": true, "example": "UA21 3223 1300 0002 6007 2335 6600 1"},
+      {"id": "phone", "kind": "phone", "name": "+380", "pattern": "(?:\\+380[ ().-]*\\d(?:[ ().-]*\\d){8,8}\\b|(?<!\\d)(?:\\(0\\d{2}\\) ?|0\\d{2} )\\d{3}[ -]\\d{2}[ -]\\d{2}(?!\\d))", "replacement": "***PHONE***", "example": "+380 67 123 45 67"}
+    ] },
+    { "id": "ma", "filters": [
+      {"id": "cin", "kind": "nationalId", "name": "CIN, CNIE", "pattern": "((?:\\b(?:CINE?|CNIE|carte nationale)|البطاقة الوطنية)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{1,2}\\d{5,6})(?![A-Z0-9])", "replacement": "$1***CIN***", "example": "CIN : BE123456"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "((?:\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)|جواز)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{2}\\d{7})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passeport : AB1234567"},
+      {"id": "if", "kind": "taxId", "name": "IF", "pattern": "(\\b(?:IF ?:|identifiant fiscal)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{7,8})(?![A-Z0-9])", "replacement": "$1***IF***", "example": "Identifiant fiscal : 12345678"},
+      {"id": "ice", "kind": "companyId", "name": "ICE", "pattern": "(\\b(?:ICE)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{15})(?![A-Z0-9])", "replacement": "$1***ICE***", "example": "ICE : 001234567000089"},
+      {"id": "cnss", "kind": "socialSecurity", "name": "CNSS, AMO", "pattern": "(\\b(?:CNSS|AMO)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{9})(?![A-Z0-9])", "replacement": "$1***CNSS***", "example": "CNSS : 123456789"},
+      {"id": "rib", "kind": "bankAccount", "name": "RIB", "pattern": "(\\b(?:RIB)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{3} ?\\d{3} ?\\d{16} ?\\d{2})(?![A-Z0-9])", "replacement": "$1***RIB***", "example": "RIB : 011 780 0000123456789012 34"},
+      {"id": "phone", "kind": "phone", "name": "+212", "pattern": "(?:\\+212[ ().-]*\\d(?:[ ().-]*\\d){7,8}\\b|(?<!\\d)0[5-7](?:[ .-]?\\d{2}){4}(?!\\d))", "replacement": "***PHONE***", "example": "+212 6 12 34 56 78"}
+    ] },
+    { "id": "sa", "filters": [
+      {"id": "national", "kind": "nationalId", "name": "الهوية الوطنية", "pattern": "((?:\\b(?:national ID)|الهوية|هوية)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:1\\d{9})(?![A-Z0-9])", "replacement": "$1***SA_ID***", "example": "رقم الهوية: 1012345678"},
+      {"id": "iqama", "kind": "residencePermit", "name": "إقامة", "pattern": "((?:\\b(?:iqama)|إقامة|الإقامة)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:2\\d{9})(?![A-Z0-9])", "replacement": "$1***IQAMA***", "example": "Iqama: 2012345678"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "((?:\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)|جواز)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]\\d{8})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passport: A12345678"},
+      {"id": "vat", "kind": "vat", "name": "الرقم الضريبي", "pattern": "\\b3\\d{13}3\\b", "replacement": "***VAT***", "example": "310123456700003"},
+      {"id": "cr", "kind": "companyId", "name": "السجل التجاري", "pattern": "((?:\\b(?:CR (?:no|number)|commercial regist\\w+)|السجل التجاري|سجل تجاري)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{10})(?![A-Z0-9])", "replacement": "$1***CR***", "example": "CR number: 1010123456"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bSA\\d{2}(?: ?[A-Z0-9]{4}){5}\\b", "replacement": "SA** ***IBAN***", "caseSensitive": true, "example": "SA03 8000 0000 6080 1016 7519"},
+      {"id": "phone", "kind": "phone", "name": "+966", "pattern": "(?:\\+966[ ().-]*\\d(?:[ ().-]*\\d){7,8}\\b|\\b05\\d{8}\\b)", "replacement": "***PHONE***", "example": "+966 50 123 4567"}
+    ] },
+    { "id": "au", "filters": [
+      {"id": "tfn", "kind": "taxId", "name": "TFN", "pattern": "(\\b(?:TFN|tax file number)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{3} ?\\d{3} ?\\d{2,3})(?![A-Z0-9])", "replacement": "$1***TFN***", "example": "TFN: 123 456 782"},
+      {"id": "medicare", "kind": "healthId", "name": "Medicare", "pattern": "(?<!\\d)(?<!\\d )[2-6]\\d{3} \\d{5} \\d(?!\\d| \\d)", "replacement": "***MEDICARE***", "example": "2123 45670 1"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{1,2}\\d{7})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passport: N1234567"},
+      {"id": "abn", "kind": "companyId", "name": "ABN", "pattern": "(\\b(?:ABN)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{2} ?\\d{3} ?\\d{3} ?\\d{3})(?![A-Z0-9])", "replacement": "$1***ABN***", "example": "ABN 51 824 753 556"},
+      {"id": "acn", "kind": "companyId", "name": "ACN", "pattern": "(\\b(?:ACN)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{3} ?\\d{3} ?\\d{3})(?![A-Z0-9])", "replacement": "$1***ACN***", "example": "ACN 004 085 616"},
+      {"id": "bsb", "kind": "bankCode", "name": "BSB", "pattern": "(\\b(?:BSB)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{3}-?\\d{3})(?![A-Z0-9])", "replacement": "$1***BSB***", "example": "BSB: 062-000"},
+      {"id": "phone", "kind": "phone", "name": "+61", "pattern": "(?:\\+61[ ().-]*\\d(?:[ ().-]*\\d){7,9}\\b|(?<!\\d)(?:04\\d{2} \\d{3} \\d{3}|\\(0[2378]\\) ?\\d{4} ?\\d{4}|0[2378] \\d{4} \\d{4})(?!\\d))", "replacement": "***PHONE***", "example": "+61 412 345 678"}
+    ] },
+    { "id": "nl", "filters": [
+      {"id": "bsn", "kind": "nationalId", "name": "BSN", "pattern": "(\\b(?:BSN|burgerservicenummer|sofinummer)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{4}[. ]?\\d{2}[. ]?\\d{3}|\\d{8})(?![A-Z0-9])", "replacement": "$1***BSN***", "example": "BSN: 111222333"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort|identiteitskaart)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-NP-Z]{2}[A-NP-Z0-9]{6}\\d)(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Paspoort: SPECI2014"},
+      {"id": "driving", "kind": "drivingLicense", "name": "Rijbewijs", "pattern": "(\\b(?:rijbewijs)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{10})(?![A-Z0-9])", "replacement": "$1***RIJBEWIJS***", "example": "Rijbewijs: 1234567890"},
+      {"id": "btw", "kind": "vat", "name": "Btw-id", "pattern": "\\bNL ?\\d{9}B\\d{2}\\b", "replacement": "***BTW***", "caseSensitive": true, "example": "NL123456789B01"},
+      {"id": "kvk", "kind": "companyId", "name": "KVK", "pattern": "(\\b(?:KVK|kamer van koophandel)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{8})(?![A-Z0-9])", "replacement": "$1***KVK***", "example": "KVK: 12345678"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bNL\\d{2}(?: ?[A-Z0-9]{4}){3} ?[A-Z0-9]{2}\\b", "replacement": "NL** ***IBAN***", "caseSensitive": true, "example": "NL91 ABNA 0417 1643 00"},
+      {"id": "phone", "kind": "phone", "name": "+31", "pattern": "(?:\\+31[ ().-]*\\d(?:[ ().-]*\\d){8,9}\\b|(?<!\\d)06[ -]?\\d{8}(?!\\d))", "replacement": "***PHONE***", "example": "+31 6 12345678"}
+    ] },
+    { "id": "be", "filters": [
+      {"id": "niss", "kind": "nationalId", "name": "NISS, Rijksregister", "pattern": "\\b\\d{2}\\.\\d{2}\\.\\d{2}-\\d{3}\\.\\d{2}\\b", "replacement": "***NISS***", "example": "85.07.30-033.28"},
+      {"id": "niss-number", "kind": "nationalId", "name": "NISS, INSZ", "pattern": "(\\b(?:NISS|INSZ|registre national|rijksregister)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{11})(?![A-Z0-9])", "replacement": "$1***NISS***", "example": "NISS : 85073003328"},
+      {"id": "eid", "kind": "nationalId", "name": "eID", "pattern": "\\b\\d{3}-\\d{7}-\\d{2}\\b", "replacement": "***EID***", "example": "590-1234567-89"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{2}\\d{6})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passeport : EA123456"},
+      {"id": "bce", "kind": "companyId", "name": "BCE, KBO, TVA", "pattern": "\\bBE ?[01]\\d{3}\\.?\\d{3}\\.?\\d{3}\\b|\\b[01]\\d{3}\\.\\d{3}\\.\\d{3}\\b", "replacement": "***BCE***", "example": "BE 0123.456.749"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bBE\\d{2}(?: ?[A-Z0-9]{4}){3}\\b", "replacement": "BE** ***IBAN***", "caseSensitive": true, "example": "BE68 5390 0754 7034"},
+      {"id": "phone", "kind": "phone", "name": "+32", "pattern": "(?:\\+32[ ().-]*\\d(?:[ ().-]*\\d){7,8}\\b|(?<!\\d)04\\d{2}(?:[ ./]\\d{2}){3}(?!\\d))", "replacement": "***PHONE***", "example": "+32 470 12 34 56"}
+    ] },
+    { "id": "se", "filters": [
+      {"id": "personnummer", "kind": "nationalId", "name": "Personnummer", "pattern": "\\b(?:19|20)?\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[1278]\\d|[39][01]|6[1-9])[-+]\\d{4}\\b", "replacement": "***PERSONNUMMER***", "example": "811218-9876"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort|pass(?:nummer)?)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{2}\\d{7}|\\d{8})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Pass: 12345678"},
+      {"id": "org", "kind": "companyId", "name": "Organisationsnummer", "pattern": "\\b[2-9]\\d[2-9]\\d{3}-\\d{4}\\b", "replacement": "***ORGNR***", "example": "556016-0680"},
+      {"id": "moms", "kind": "vat", "name": "Momsnummer", "pattern": "\\bSE ?\\d{10}01\\b", "replacement": "***MOMS***", "caseSensitive": true, "example": "SE556016068001"},
+      {"id": "bankgiro", "kind": "bankAccount", "name": "Bankgiro, Plusgiro", "pattern": "(\\b(?:bankgiro|BG|plusgiro)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{3,4}-\\d{4}|\\d{2,7}-\\d)(?![A-Z0-9])", "replacement": "$1***GIRO***", "example": "Bankgiro: 5805-6201"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bSE\\d{2}(?: ?[A-Z0-9]{4}){5}\\b", "replacement": "SE** ***IBAN***", "caseSensitive": true, "example": "SE45 5000 0000 0583 9825 7466"},
+      {"id": "phone", "kind": "phone", "name": "+46", "pattern": "(?:\\+46[ ().-]*\\d(?:[ ().-]*\\d){6,9}\\b|\\b07\\d-\\d{3} \\d{2} \\d{2}\\b)", "replacement": "***PHONE***", "example": "+46 70 123 45 67"}
+    ] },
+    { "id": "pt", "filters": [
+      {"id": "cc", "kind": "nationalId", "name": "Cartão de Cidadão", "pattern": "\\b\\d{8} ?\\d ?[A-Z]{2}\\d\\b", "replacement": "***CARTAO_CIDADAO***", "caseSensitive": true, "example": "12345678 9 ZZ4"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{1,2}\\d{6})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passaporte: AB123456"},
+      {"id": "nif", "kind": "taxId", "name": "NIF", "pattern": "(\\b(?:NIF|NIPC|contribuinte)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{3} ?\\d{3} ?\\d{3})(?![A-Z0-9])", "replacement": "$1***NIF***", "example": "NIF: 123 456 789"},
+      {"id": "vat", "kind": "vat", "name": "NIF-IVA", "pattern": "\\bPT ?\\d{9}\\b", "replacement": "***NIF_IVA***", "caseSensitive": true, "example": "PT501234567"},
+      {"id": "niss", "kind": "socialSecurity", "name": "NISS", "pattern": "(\\b(?:NISS|seguran[çc]a social)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{11})(?![A-Z0-9])", "replacement": "$1***NISS***", "example": "NISS: 12345678901"},
+      {"id": "utente", "kind": "healthId", "name": "Número de utente", "pattern": "(\\b(?:utente|SNS)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{9})(?![A-Z0-9])", "replacement": "$1***UTENTE***", "example": "Nº de utente: 123456789"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bPT\\d{2}(?: ?[A-Z0-9]{4}){5} ?[A-Z0-9]{1}\\b", "replacement": "PT** ***IBAN***", "caseSensitive": true, "example": "PT50 0002 0123 1234 5678 9015 4"},
+      {"id": "phone", "kind": "phone", "name": "+351", "pattern": "\\+351[ ().-]*\\d(?:[ ().-]*\\d){8,8}\\b", "replacement": "***PHONE***", "example": "+351 912 345 678"}
+    ] },
+    { "id": "ch", "filters": [
+      {"id": "avs", "kind": "socialSecurity", "name": "AVS, AHV", "pattern": "\\b756\\.?\\d{4}\\.?\\d{4}\\.?\\d{2}\\b", "replacement": "***AVS***", "example": "756.1234.5678.97"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort|carte d['’]identit[ée]|Identit[äa]tskarte|Pass(?:nummer)?)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]\\d{7}|[A-Z]\\d[A-Z]\\d{5})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passeport : X1234567"},
+      {"id": "ide", "kind": "companyId", "name": "IDE, UID, TVA", "pattern": "\\bCHE-?\\d{3}\\.?\\d{3}\\.?\\d{3}\\b", "replacement": "***IDE***", "caseSensitive": true, "example": "CHE-123.456.789"},
+      {"id": "health", "kind": "healthId", "name": "Carte d'assuré", "pattern": "\\b80756\\d{15}\\b", "replacement": "***CARTE_ASSURE***", "example": "80756001234567890123"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bCH\\d{2}(?: ?[A-Z0-9]{4}){4} ?[A-Z0-9]{1}\\b", "replacement": "CH** ***IBAN***", "caseSensitive": true, "example": "CH93 0076 2011 6238 5295 7"},
+      {"id": "phone", "kind": "phone", "name": "+41", "pattern": "(?:\\+41[ ().-]*\\d(?:[ ().-]*\\d){8,9}\\b|(?<!\\d)0\\d{2} \\d{3} \\d{2} \\d{2}(?!\\d))", "replacement": "***PHONE***", "example": "+41 79 123 45 67"}
+    ] },
+    { "id": "tn", "filters": [
+      {"id": "cin", "kind": "nationalId", "name": "CIN", "pattern": "((?:\\b(?:CIN|carte d[’']identit[ée])|بطاقة التعريف)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[01]\\d{7})(?![A-Z0-9])", "replacement": "$1***CIN***", "example": "CIN : 01234567"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "((?:\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)|جواز)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]\\d{6})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passeport : Z123456"},
+      {"id": "mf", "kind": "taxId", "name": "Matricule fiscal", "pattern": "\\b\\d{7} ?/? ?[A-Z] ?/ ?[ABDFNP] ?/ ?[CMNPE] ?/ ?\\d{3}\\b", "replacement": "***MATRICULE_FISCAL***", "example": "1234567A/A/M/000"},
+      {"id": "cnss", "kind": "socialSecurity", "name": "CNSS, CNRPS", "pattern": "(\\b(?:CNSS|CNRPS|CNAM)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{8}-?\\d{2}|\\d{8,10})(?![A-Z0-9])", "replacement": "$1***CNSS***", "example": "CNSS : 12345678-90"},
+      {"id": "rib", "kind": "bankAccount", "name": "RIB", "pattern": "(\\b(?:RIB)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{2} ?\\d{3} ?\\d{13} ?\\d{2})(?![A-Z0-9])", "replacement": "$1***RIB***", "example": "RIB : 08 006 0001234567890 12"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bTN\\d{2}(?: ?[A-Z0-9]{4}){5}\\b", "replacement": "TN** ***IBAN***", "caseSensitive": true, "example": "TN59 1000 6035 1835 9847 8831"},
+      {"id": "phone", "kind": "phone", "name": "+216", "pattern": "\\+216[ ().-]*\\d(?:[ ().-]*\\d){7,7}\\b", "replacement": "***PHONE***", "example": "+216 20 123 456"}
+    ] },
+    { "id": "lu", "filters": [
+      {"id": "matricule", "kind": "nationalId", "name": "Matricule (CNS)", "pattern": "\\b(?:19|20)\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01]) ?\\d{3} ?\\d{2}\\b", "replacement": "***MATRICULE***", "example": "1990010112345"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z0-9]{2}\\d{6}|J[A-Z0-9]{7})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passeport : JCU12345"},
+      {"id": "tva", "kind": "vat", "name": "TVA", "pattern": "\\bLU ?\\d{8}\\b", "replacement": "***TVA***", "caseSensitive": true, "example": "LU12345613"},
+      {"id": "rcs", "kind": "companyId", "name": "RCS", "pattern": "(\\b(?:RCS|R\\.C\\.S\\.)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-K] ?\\d{2,6})(?![A-Z0-9])", "replacement": "$1***RCS***", "example": "RCS Luxembourg B 123456"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bLU\\d{2}(?: ?[A-Z0-9]{4}){4}\\b", "replacement": "LU** ***IBAN***", "caseSensitive": true, "example": "LU28 0019 4006 4475 0000"},
+      {"id": "phone", "kind": "phone", "name": "+352", "pattern": "\\+352[ ().-]*\\d(?:[ ().-]*\\d){5,10}\\b", "replacement": "***PHONE***", "example": "+352 621 123 456"}
+    ] },
+    { "id": "at", "filters": [
+      {"id": "svnr", "kind": "socialSecurity", "name": "SVNR", "pattern": "(\\b(?:SVNR|Sozialversicherungsnummer|SV-?N(?:umme)?r)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{4} ?\\d{6})(?![A-Z0-9])", "replacement": "$1***SVNR***", "example": "SVNR: 1237 010180"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort|Personalausweis)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z] ?\\d{7})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Reisepass: P1234567"},
+      {"id": "steuer", "kind": "taxId", "name": "Steuernummer", "pattern": "(\\b(?:Steuernummer|St\\.?-?Nr)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{2}[ -]?\\d{3}/?\\d{4})(?![A-Z0-9])", "replacement": "$1***STEUERNUMMER***", "example": "Steuernummer: 12-345/6789"},
+      {"id": "uid", "kind": "vat", "name": "UID", "pattern": "\\bATU ?\\d{8}\\b", "replacement": "***UID***", "caseSensitive": true, "example": "ATU12345678"},
+      {"id": "fn", "kind": "companyId", "name": "Firmenbuch", "pattern": "\\bFN ?\\d{5,6} ?[a-z]\\b", "replacement": "***FIRMENBUCH***", "caseSensitive": true, "example": "FN 123456a"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bAT\\d{2}(?: ?[A-Z0-9]{4}){4}\\b", "replacement": "AT** ***IBAN***", "caseSensitive": true, "example": "AT61 1904 3002 3457 3201"},
+      {"id": "phone", "kind": "phone", "name": "+43", "pattern": "\\+43[ ().-]*\\d(?:[ ().-]*\\d){5,11}\\b", "replacement": "***PHONE***", "example": "+43 660 1234567"}
+    ] },
+    { "id": "ie", "filters": [
+      {"id": "pps", "kind": "socialSecurity", "name": "PPS number", "pattern": "\\b\\d{7}[A-W][A-IW]?\\b", "replacement": "***PPS***", "caseSensitive": true, "example": "1234567T"},
+      {"id": "passport", "kind": "passport", "name": "", "pattern": "(\\b(?:passport|passeport|pasaporte|passaporte|Reisepass|paspoort)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z]{1,2}\\d{7})(?![A-Z0-9])", "replacement": "$1***PASSPORT***", "example": "Passport: PA1234567"},
+      {"id": "vat", "kind": "vat", "name": "", "pattern": "\\bIE ?\\d{7}[A-W][A-I]?\\b", "replacement": "***VAT***", "caseSensitive": true, "example": "IE1234567T"},
+      {"id": "eircode", "kind": "postalCode", "name": "Eircode", "pattern": "\\b(?:[AC-FHKNPRTV-Y]\\d{2}|D6W) [0-9AC-FHKNPRTV-Y]{4}\\b", "replacement": "***EIRCODE***", "caseSensitive": true, "example": "D02 AF30"},
+      {"id": "iban", "kind": "bankAccount", "name": "IBAN", "pattern": "\\bIE\\d{2}(?: ?[A-Z0-9]{4}){4} ?[A-Z0-9]{2}\\b", "replacement": "IE** ***IBAN***", "caseSensitive": true, "example": "IE29 AIBK 9311 5212 3456 78"},
+      {"id": "phone", "kind": "phone", "name": "+353", "pattern": "(?:\\+353[ ().-]*\\d(?:[ ().-]*\\d){6,8}\\b|\\b08[35679] \\d{3} \\d{4}\\b)", "replacement": "***PHONE***", "example": "+353 85 123 4567"}
+    ] }
+  ]
+}

@@ -9,7 +9,9 @@ use crate::api::{call, send};
 use crate::dom::{self, attribute, toggle_class};
 use crate::i18n::{set_translations, translate_page};
 use crate::state::{self, Data, Settings};
-use crate::{diagnostics, filters, form, settings, shortcut, templates, test_tab, updates};
+use crate::{
+    diagnostics, filters, form, library, settings, shortcut, templates, test_tab, updates,
+};
 
 pub fn system_is_dark() -> Option<MediaQueryList> {
     let query = dom::window().match_media("(prefers-color-scheme: dark)");
@@ -59,6 +61,9 @@ fn open_tab(tab: &str) {
     if tab == "settings" {
         wasm_bindgen_futures::spawn_local(diagnostics::refresh());
     }
+    if tab == "templates" {
+        wasm_bindgen_futures::spawn_local(library::refresh());
+    }
 }
 
 fn listen() {
@@ -94,6 +99,7 @@ fn listen() {
     form::listen();
     test_tab::listen();
     templates::listen();
+    library::listen();
     settings::listen();
     shortcut::listen();
     diagnostics::listen();

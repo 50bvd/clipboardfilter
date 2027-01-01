@@ -1,0 +1,141 @@
+{
+  "jobs": [
+    { "id": "health", "icon": "🏥", "filters": [
+      {"id": "patient", "kind": "name", "name": "", "pattern": "((?:\\b(?:patiente?|paciente|paziente|patient name|nom du patient|Patientenname)) ?[:=] ?)[^\\s:=,;|][^\\n,;|]{1,60}", "replacement": "$1***PATIENT***", "example": "Patient : Jeanne Durand"},
+      {"id": "doctor", "kind": "name", "name": "", "pattern": "((?:\\b(?:m[ée]decin|doctor|physician|m[ée]dico|Arzt|praticien)) ?[:=] ?)[^\\s:=,;|][^\\n,;|]{1,60}", "replacement": "$1***DOCTOR***", "example": "Médecin : Dr Paul Martin"},
+      {"id": "diagnosis", "kind": "healthData", "name": "", "pattern": "((?:\\b(?:diagnosis|diagnostic|diagn[óo]stico|diagnosi|Diagnose)) ?[:=] ?)[^\\s:=,;|][^\\n,;|]{1,60}", "replacement": "$1***DIAGNOSIS***", "example": "Diagnostic : asthme"},
+      {"default": "filters.health.mrn", "example": "MRN: 12345678"},
+      {"default": "filters.health.patientId", "example": "Patient ID: AB12345"},
+      {"default": "filters.health.rppsFrance", "example": "RPPS : 10001234567"},
+      {"default": "filters.personal.birthdate", "example": "12/03/1985"},
+      {"default": "filters.personal.email", "example": "jane.doe@example.com"},
+      {"default": "filters.personal.phone", "example": "+33 6 12 34 56 78"},
+      {"default": "filters.personal.address", "example": "12 rue de la Paix"}
+    ] },
+    { "id": "bank", "icon": "🏦", "filters": [
+      {"default": "filters.finance.creditCard", "example": "4111 1111 1111 1111"},
+      {"default": "filters.finance.cvv", "example": "CVV 123"},
+      {"id": "expiry", "kind": "bankAccount", "name": "", "pattern": "(\\b(?:exp(?:ir[a-z]*)?(?: date)?|valid thru|scadenza|g[üu]ltig bis|caducidad)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:(?:0[1-9]|1[0-2]) ?/ ?(?:20)?\\d{2})(?![A-Z0-9])", "replacement": "$1***EXPIRY***", "example": "Expiration : 12/29"},
+      {"id": "pin", "kind": "secretCode", "name": "PIN", "pattern": "(\\b(?:PIN(?: code)?|code (?:secret|confidentiel)|Geheimzahl)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{4,8})(?![A-Z0-9])", "replacement": "$1***PIN***", "example": "Code PIN : 1234"},
+      {"id": "account", "kind": "bankAccount", "name": "", "pattern": "((?:\\b(?:account (?:number|no)|Kontonummer|n[úu]mero de cuenta|numero di conto)|(?:num[ée]ro|n°) de compte)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d[\\d -]{4,24}\\d)(?![A-Z0-9])", "replacement": "$1***ACCOUNT***", "example": "Numéro de compte : 00012345678"},
+      {"default": "filters.finance.iban", "example": "FR76 3000 6000 0112 3456 7890 189"},
+      {"default": "filters.finance.swift", "example": "BIC BNPAFRPPXXX"},
+      {"default": "filters.finance.ribFrance", "example": "30006 00001 12345678901 89"},
+      {"default": "filters.finance.bitcoin", "example": "1BoatSLRHtKNngkdXEeobR76b53LETtpyT"},
+      {"default": "filters.finance.ethereum", "example": "0x742d35Cc6634C0532925a3b844Bc454e4438f44e"}
+    ] },
+    { "id": "accounting", "icon": "🧾", "filters": [
+      {"id": "invoice", "kind": "documentNumber", "name": "", "pattern": "(\\b(?:invoice (?:no|number|#)|facture (?:n°|num[ée]ro)|Rechnungsnummer|Rechnung Nr|factura n[.ºo°]*|fattura n[.°]*)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z0-9][A-Z0-9/_-]{2,24})(?![A-Z0-9])", "replacement": "$1***INVOICE***", "example": "Facture n° F-2026-0042"},
+      {"default": "filters.finance.siretFrance", "example": "732 829 320 00074"},
+      {"default": "filters.finance.sirenFrance", "example": "SIREN 732 829 320"},
+      {"id": "tva", "kind": "vat", "name": "TVA", "pattern": "\\bFR ?[0-9A-Z]{2} ?\\d{3} ?\\d{3} ?\\d{3}\\b", "replacement": "***TVA***", "caseSensitive": true, "example": "FR 40 123 456 824"},
+      {"id": "vat-gb", "kind": "vat", "name": "VAT (GB)", "pattern": "\\bGB ?\\d{3} ?\\d{4} ?\\d{2}(?: ?\\d{3})?\\b", "replacement": "***VAT***", "caseSensitive": true, "example": "GB 123 4567 89"},
+      {"default": "filters.finance.einUsa", "example": "12-3456789"},
+      {"id": "vat", "kind": "vat", "name": "UE", "pattern": "\\b(?:ATU\\d{8}|BE[01]\\d{9}|DE\\d{9}|ES[A-Z0-9]\\d{7}[A-Z0-9]|IT\\d{11}|LU\\d{8}|NL\\d{9}B\\d{2}|PL\\d{10}|PT\\d{9}|SE\\d{12})\\b", "replacement": "***VAT***", "caseSensitive": true, "example": "DE123456789"},
+      {"default": "filters.finance.iban", "example": "FR76 3000 6000 0112 3456 7890 189"},
+      {"default": "filters.finance.swift", "example": "BIC BNPAFRPPXXX"},
+      {"id": "salary", "kind": "salary", "name": "", "pattern": "(\\b(?:salary|salaire|r[ée]mun[ée]ration|Gehalt|salario|stipendio|sueldo)[^\\n\\d]{0,25})\\d[\\d .,'’]*\\d(?: ?(?:€|\\$|£|EUR|USD|GBP|CHF))?", "replacement": "$1***SALARY***", "example": "Salaire brut : 3 500,00 €"}
+    ] },
+    { "id": "hr", "icon": "👔", "filters": [
+      {"id": "employee", "kind": "name", "name": "", "pattern": "((?:\\b(?:employee(?: name)?|salari[ée]e?|collaborat(?:eur|rice)|Mitarbeiter(?:in)?|empleado|dipendente|nom du salari[ée])) ?[:=] ?)[^\\s:=,;|][^\\n,;|]{1,60}", "replacement": "$1***EMPLOYEE***", "example": "Salarié : Jeanne Durand"},
+      {"id": "candidate", "kind": "name", "name": "", "pattern": "((?:\\b(?:candidate?|Bewerber(?:in)?|candidato|candidat[oe]?)) ?[:=] ?)[^\\s:=,;|][^\\n,;|]{1,60}", "replacement": "$1***CANDIDATE***", "example": "Candidat : Paul Martin"},
+      {"default": "filters.hr.employeeId", "example": "Employee ID: E12345"},
+      {"default": "filters.hr.matricule", "example": "Matricule : 123456"},
+      {"id": "salary", "kind": "salary", "name": "", "pattern": "(\\b(?:salary|salaire|r[ée]mun[ée]ration|Gehalt|salario|stipendio|sueldo)[^\\n\\d]{0,25})\\d[\\d .,'’]*\\d(?: ?(?:€|\\$|£|EUR|USD|GBP|CHF))?", "replacement": "$1***SALARY***", "example": "Salaire brut : 3 500,00 €"},
+      {"id": "contract", "kind": "documentNumber", "name": "", "pattern": "(\\b(?:contract|contrat|Vertrag(?:snummer)?|contrato|contratto)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:(?=[A-Z/-]*\\d)[A-Z0-9][A-Z0-9/-]{3,20})(?![A-Z0-9])", "replacement": "$1***CONTRACT***", "example": "Contrat n° CT-2026-001"},
+      {"id": "payslip", "kind": "documentNumber", "name": "", "pattern": "(\\b(?:payslip|bulletin de (?:paie|salaire)|Gehaltsabrechnung|n[óo]mina|busta paga)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:(?=[A-Z/-]*\\d)[A-Z0-9][A-Z0-9/-]{3,20})(?![A-Z0-9])", "replacement": "$1***PAYSLIP***", "example": "Bulletin de paie n° 123456"},
+      {"default": "filters.finance.nirFrance", "example": "1 85 05 78 006 084 91"},
+      {"default": "filters.finance.ssnUsa", "example": "078-05-1120"},
+      {"id": "nino", "kind": "socialSecurity", "name": "National Insurance", "pattern": "\\b(?!BG|GB|NK|KN|TN|NT|ZZ)[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z] ?\\d{2} ?\\d{2} ?\\d{2} ?[A-D]\\b", "replacement": "***NINO***", "caseSensitive": true, "example": "AB 12 34 56 C"},
+      {"default": "filters.personal.birthdate", "example": "12/03/1985"},
+      {"default": "filters.personal.email", "example": "jane.doe@example.com"},
+      {"default": "filters.personal.phone", "example": "+33 6 12 34 56 78"},
+      {"default": "filters.personal.address", "example": "12 rue de la Paix"},
+      {"default": "filters.finance.iban", "example": "FR76 3000 6000 0112 3456 7890 189"}
+    ] },
+    { "id": "legal", "icon": "⚖️", "filters": [
+      {"id": "party", "kind": "name", "name": "", "pattern": "((?:\\b(?:client|plaintiff|defendant|demandeur|d[ée]fendeur|Mandant|Kl[äa]ger|Beklagter|demandante|demandado|cliente)) ?[:=] ?)[^\\s:=,;|][^\\n,;|]{1,60}", "replacement": "$1***PARTY***", "example": "Client : Jeanne Durand"},
+      {"id": "case", "kind": "documentNumber", "name": "", "pattern": "(\\b(?:case (?:no|number)|docket|RG|dossier (?:n°|num[ée]ro)|Aktenzeichen|expediente|causa n)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z0-9][A-Z0-9 ./:-]{2,24}[A-Z0-9])(?![A-Z0-9])", "replacement": "$1***CASE***", "example": "RG n° 21/01234"},
+      {"id": "contract", "kind": "documentNumber", "name": "", "pattern": "(\\b(?:contract|contrat|Vertrag(?:snummer)?|contrato|contratto)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:(?=[A-Z/-]*\\d)[A-Z0-9][A-Z0-9/-]{3,20})(?![A-Z0-9])", "replacement": "$1***CONTRACT***", "example": "Contrat n° CT-2026-001"},
+      {"default": "filters.personal.birthdate", "example": "12/03/1985"},
+      {"default": "filters.personal.email", "example": "jane.doe@example.com"},
+      {"default": "filters.personal.phone", "example": "+33 6 12 34 56 78"},
+      {"default": "filters.personal.address", "example": "12 rue de la Paix"},
+      {"default": "filters.personal.passport", "example": "Passport: AB1234567"},
+      {"default": "filters.personal.drivingLicense", "example": "Permis : 123456789012"}
+    ] },
+    { "id": "support", "icon": "🎧", "filters": [
+      {"id": "customer", "kind": "name", "name": "", "pattern": "((?:\\b(?:customer(?: name)?|client(?: name)?|nom(?: du client)?|Kunde(?:nname)?|cliente|full name|name)) ?[:=] ?)[^\\s:=,;|][^\\n,;|]{1,60}", "replacement": "$1***CUSTOMER***", "example": "Customer: Jane Doe"},
+      {"id": "customer-id", "kind": "documentNumber", "name": "", "pattern": "(\\b(?:customer (?:ID|no|number)|num[ée]ro (?:de )?client|n° client|Kundennummer|n[úu]mero de cliente|codice cliente)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z0-9][A-Z0-9-]{3,20})(?![A-Z0-9])", "replacement": "$1***CUSTOMER_ID***", "example": "N° client : C-123456"},
+      {"default": "filters.personal.email", "example": "jane.doe@example.com"},
+      {"default": "filters.personal.phone", "example": "+33 6 12 34 56 78"},
+      {"default": "filters.personal.address", "example": "12 rue de la Paix"},
+      {"default": "filters.personal.ipv4", "example": "192.168.10.42"},
+      {"default": "filters.finance.creditCard", "example": "4111 1111 1111 1111"},
+      {"default": "filters.system.serialNumber", "example": "S/N: ABC123456789"}
+    ] },
+    { "id": "commerce", "icon": "🛒", "filters": [
+      {"id": "order", "kind": "documentNumber", "name": "", "pattern": "(\\b(?:order (?:ID|no|number|#)|commande (?:n°|num[ée]ro)|Bestellnummer|pedido n[.ºo°]*|ordine n[.°]*)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z0-9][A-Z0-9/_-]{3,24})(?![A-Z0-9])", "replacement": "$1***ORDER***", "example": "Commande n° 2026-000123"},
+      {"id": "tracking", "kind": "documentNumber", "name": "", "pattern": "((?:\\b(?:tracking(?: number| no)?|colis|Sendungsnummer|seguimiento)|(?:num[ée]ro|n°) de suivi)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:(?=[A-Z ]*\\d)[A-Z0-9]{8,34})(?![A-Z0-9])", "replacement": "$1***TRACKING***", "example": "Numéro de suivi : 6A12345678901"},
+      {"default": "filters.finance.creditCard", "example": "4111 1111 1111 1111"},
+      {"default": "filters.finance.cvv", "example": "CVV 123"},
+      {"default": "filters.personal.email", "example": "jane.doe@example.com"},
+      {"default": "filters.personal.phone", "example": "+33 6 12 34 56 78"},
+      {"default": "filters.personal.address", "example": "12 rue de la Paix"},
+      {"default": "filters.personal.postalCode", "example": "75001 Paris"}
+    ] },
+    { "id": "developer", "icon": "💻", "filters": [
+      {"id": "uuid", "kind": "documentNumber", "name": "UUID", "pattern": "\\b[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\b", "replacement": "***UUID***", "example": "123e4567-e89b-12d3-a456-426655440000"},
+      {"id": "env", "kind": "secretCode", "name": ".env", "pattern": "\\b([A-Z][A-Z0-9_]*(?:SECRET|TOKEN|PASSWORD|PASSWD|API_KEY|PRIVATE_KEY)[A-Z0-9_]*=)[\"\\']?[^\\s\"\\']{4,}[\"\\']?", "replacement": "$1***SECRET***", "caseSensitive": true, "example": "APP_SECRET=changeme-please"},
+      {"id": "urlpassword", "kind": "secretCode", "name": "URL", "pattern": "(\\b[a-z][a-z0-9+.-]{1,20}://[^\\s:/@]{1,80}:)[^\\s@/]{2,}(?=@)", "replacement": "$1***", "example": "https://admin:changeme@example.com"},
+      {"default": "filters.developer.azureClientSecret", "example": "abc8Q~abcdefghijKLMNOPQRST0123456789abcd"},
+      {"default": "filters.system.windowsPath", "example": "C:\\Users\\jane\\notes.txt"},
+      {"default": "filters.system.unixPath", "example": "/home/jane/.ssh/config"},
+      {"default": "filters.system.sha256Hash", "example": "abababababababababababababababababababababababababababababababab"},
+      {"default": "filters.system.md5Hash", "example": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"},
+      {"default": "filters.personal.ipv4", "example": "192.168.10.42"},
+      {"default": "filters.personal.email", "example": "jane.doe@example.com"}
+    ] },
+    { "id": "network", "icon": "🌐", "filters": [
+      {"default": "filters.personal.ipv4", "example": "192.168.10.42"},
+      {"default": "filters.personal.ipv6", "example": "2001:0db8:85a3:0000:0000:8a2e:0370:7334"},
+      {"default": "filters.system.macAddress", "example": "00:1A:2B:3C:4D:5E"},
+      {"default": "filters.system.serialNumber", "example": "S/N: ABC123456789"},
+      {"id": "hostname", "kind": "host", "name": "", "pattern": "(\\b(?:hostname|nom d[’']h[ôo]te)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:[A-Z0-9][A-Z0-9.-]{1,62})(?![A-Z0-9])", "replacement": "$1***HOST***", "example": "hostname sw-core-01"},
+      {"id": "ssid", "kind": "host", "name": "SSID", "pattern": "(\\b(?:SSID)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:(?!SSID)[^\\s:=,;\"]{2,32})(?![A-Z0-9])", "replacement": "$1***SSID***", "example": "SSID: Maison-5G"},
+      {"id": "vlan", "kind": "host", "name": "VLAN", "pattern": "(\\b(?:VLAN)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{1,4})(?![A-Z0-9])", "replacement": "$1***VLAN***", "example": "VLAN 120"},
+      {"default": "filters.system.unixPath", "example": "/home/jane/.ssh/config"},
+      {"default": "filters.system.windowsPath", "example": "C:\\Users\\jane\\notes.txt"}
+    ] },
+    { "id": "realestate", "icon": "🏠", "filters": [
+      {"id": "tenant", "kind": "name", "name": "", "pattern": "((?:\\b(?:tenant|landlord|locataire|bailleur|propri[ée]taire|Mieter(?:in)?|Vermieter(?:in)?|inquilino|propietario|affittuario)) ?[:=] ?)[^\\s:=,;|][^\\n,;|]{1,60}", "replacement": "$1***PERSON***", "example": "Locataire : Jeanne Durand"},
+      {"id": "cadastre", "kind": "documentNumber", "name": "", "pattern": "(\\b(?:parcelle|cadastr[a-z]*|parcel|Flurst[üu]ck|referencia catastral)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:(?=[A-Z /-]*\\d)[A-Z0-9][A-Z0-9 /-]{1,24}[A-Z0-9])(?![A-Z0-9])", "replacement": "$1***PARCEL***", "example": "Parcelle : AB 123"},
+      {"default": "filters.personal.address", "example": "12 rue de la Paix"},
+      {"default": "filters.personal.postalCode", "example": "75001 Paris"},
+      {"default": "filters.personal.gps", "example": "48.8566, 2.3522"},
+      {"default": "filters.finance.iban", "example": "FR76 3000 6000 0112 3456 7890 189"},
+      {"default": "filters.personal.email", "example": "jane.doe@example.com"},
+      {"default": "filters.personal.phone", "example": "+33 6 12 34 56 78"},
+      {"id": "contract", "kind": "documentNumber", "name": "", "pattern": "(\\b(?:contract|contrat|Vertrag(?:snummer)?|contrato|contratto)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:(?=[A-Z/-]*\\d)[A-Z0-9][A-Z0-9/-]{3,20})(?![A-Z0-9])", "replacement": "$1***CONTRACT***", "example": "Contrat n° CT-2026-001"}
+    ] },
+    { "id": "education", "icon": "🎓", "filters": [
+      {"id": "student", "kind": "name", "name": "", "pattern": "((?:\\b(?:student(?: name)?|Sch[üu]ler(?:in)?|Student(?:in)?|alumn[oa]|studente)|[ée]l[èe]ve|[ée]tudiante?) ?[:=] ?)[^\\s:=,;|][^\\n,;|]{1,60}", "replacement": "$1***STUDENT***", "example": "Élève : Jeanne Durand"},
+      {"id": "student-id", "kind": "documentNumber", "name": "INE", "pattern": "(\\b(?:INE|student (?:ID|no|number)|num[ée]ro [ée]tudiant|Matrikelnummer)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:(?=[A-Z]*\\d)[A-Z0-9]{6,11})(?![A-Z0-9])", "replacement": "$1***STUDENT_ID***", "example": "INE : 1234567890A"},
+      {"id": "grade", "kind": "documentNumber", "name": "", "pattern": "(\\b(?:note|grade|nota|voto)[^\\n]{0,20}?)(?<![A-Z0-9*])(?:\\d{1,2}(?:[.,]\\d{1,2})? ?/ ?(?:10|20|30|100))(?![A-Z0-9])", "replacement": "$1***GRADE***", "example": "Note : 14,5/20"},
+      {"default": "filters.personal.birthdate", "example": "12/03/1985"},
+      {"default": "filters.personal.email", "example": "jane.doe@example.com"},
+      {"default": "filters.personal.phone", "example": "+33 6 12 34 56 78"},
+      {"default": "filters.personal.address", "example": "12 rue de la Paix"}
+    ] },
+    { "id": "press", "icon": "📰", "filters": [
+      {"id": "source", "kind": "name", "name": "", "pattern": "((?:\\b(?:source|informant|contact|Quelle|fuente|fonte)) ?[:=] ?)[^\\s:=,;|][^\\n,;|]{1,60}", "replacement": "$1***SOURCE***", "example": "Source : Jeanne Durand"},
+      {"default": "filters.personal.email", "example": "jane.doe@example.com"},
+      {"default": "filters.personal.phone", "example": "+33 6 12 34 56 78"},
+      {"default": "filters.personal.address", "example": "12 rue de la Paix"},
+      {"default": "filters.personal.ipv4", "example": "192.168.10.42"},
+      {"default": "filters.personal.gps", "example": "48.8566, 2.3522"},
+      {"default": "filters.personal.birthdate", "example": "12/03/1985"},
+      {"default": "filters.personal.passport", "example": "Passport: AB1234567"}
+    ] }
+  ]
+}

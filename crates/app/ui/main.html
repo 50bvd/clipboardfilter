@@ -76,6 +76,22 @@
             <p data-i18n="templates.subtitle">Export your configuration or import community templates</p>
           </div>
 
+          <section class="library">
+            <h3 data-i18n="library.title">Ready-made filters</h3>
+            <p class="form-hint" data-i18n="library.subtitle">Check a country, a job, a theme or a single filter: it is enabled at once.</p>
+            <div class="library-toolbar">
+              <div class="library-sections">
+                <button class="library-section active" data-section="countries" data-i18n="library.countries">By country</button>
+                <button class="library-section" data-section="jobs" data-i18n="library.jobs">By job</button>
+                <button class="library-section" data-section="templates" data-i18n="library.templates">My templates</button>
+              </div>
+              <input type="search" class="form-input search-input" id="library-search" data-i18n-placeholder="library.search" placeholder="Search…" autocomplete="off">
+              <button class="btn btn-primary" id="create-template-btn"><span data-i18n="library.create">Create a template</span></button>
+            </div>
+            <div class="library-list" id="library-list"></div>
+            <p class="form-hint" data-i18n="library.note">These filters recognize a format: check the result before sharing an important text.</p>
+          </section>
+
           <div class="templates-actions">
             <div class="template-action-card">
               <h3 data-i18n="templates.exportTitle">Export</h3>

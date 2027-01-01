@@ -5,6 +5,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [2.2.0-beta.1] - 2027-01-01
+
+Ready-made filters by country and by job, in the Templates tab.
+
+### Added
+- **By country:** almost 300 filters for 40 countries (identity documents, tax and social security numbers, bank accounts, companies, phone numbers…), sorted by theme. Check a country, a theme or a single filter: it is enabled at once.
+- **By job:** healthcare, banking, accounting, human resources, legal, customer support, sales, software development, networks, real estate, education and journalism.
+- **My templates:** make a template from the filters you choose, enable or disable it in one click, and export it to a file to share it.
+
+### Changed
+- An imported template is kept in "My templates", and its filters go in a category with its name.
+
+### Fixed
+- Card numbers written with spaces or dashes (`4111 1111 1111 1111`) are masked, as well as the Mastercard numbers that start with 2. The filter of existing installations is updated too, unless you edited it.
+
 ## [2.1.0] - 2027-01-01
 
 The windows of ClipboardFilter are now programmed in Rust too, compiled to WebAssembly. They look and work the same.

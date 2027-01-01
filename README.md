@@ -18,7 +18,8 @@ A secure clipboard filtering application that automatically detects and masks se
 - 🐧 **Works on Windows, macOS and Linux** — X11 and Wayland (GNOME, KDE Plasma, Sway, Hyprland…)
 - 🛡️ **Fail-safe filtering**: runs in a separate process, slow regexes are stopped and nothing is pasted
 - 🧪 **Live preview** with per-filter match counts, 🔎 filter search
-- 📦 **Template system** for import/export
+- 🌍 **Ready-made filters by country and by job**: 40 countries, 12 jobs, sorted by theme
+- 📦 **Your own templates**, to enable in one click and to share
 - 🎨 **Auto theme detection** (Light/Dark)
 - 🗂️ **Custom folders** for organization
 - ⚙️ **Regex support** for advanced patterns (optionally case-sensitive)
