@@ -114,8 +114,6 @@ impl<T: 'static> Dialog<T> {
             }
         });
         self.button(&self.buttons, "btn btn-primary", "OK", read);
-        let field = input.clone();
-        dom::after(40, move || field.select());
         input
     }
 
@@ -140,10 +138,10 @@ impl<T: 'static> Dialog<T> {
             }
         });
         append(&dom::body(), &self.overlay);
-        let focused = focused.clone();
-        dom::after(30, move || {
-            let _ = focused.focus();
-        });
+        let _ = focused.focus();
+        if let Some(input) = focused.dyn_ref::<HtmlInputElement>() {
+            input.select();
+        }
 
         let result = self.receiver.await;
         drop(keys);

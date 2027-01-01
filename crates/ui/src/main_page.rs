@@ -37,12 +37,8 @@ pub fn open_modal(id: &str) {
     // The first field, rather than the cross that closes the window
     let find = |selector| modal.query_selector(selector).ok().flatten();
     let first = find("input, select, textarea").or_else(|| find("button"));
-    let first = first.and_then(|e| e.dyn_into().ok());
-    if let Some(first) = first {
-        dom::after(30, move || {
-            let first: HtmlElement = first;
-            let _ = first.focus();
-        });
+    if let Some(first) = first.and_then(|e| e.dyn_into::<HtmlElement>().ok()) {
+        let _ = first.focus();
     }
 }
 

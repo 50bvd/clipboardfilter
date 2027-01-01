@@ -200,7 +200,7 @@ impl Test<'_> {
             Interface { driver, session }.run()?;
             driver.screenshot(self.shots, "2-end")?;
         } else {
-            println!("     no WebKitWebDriver: the interface is only opened");
+            println!("     no WebKitWebDriver: only a filter was added, with the keyboard");
         }
         step(
             "the shortcut pastes filtered text in another window",

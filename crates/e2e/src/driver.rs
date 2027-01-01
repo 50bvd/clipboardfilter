@@ -151,10 +151,15 @@ impl Driver {
     pub fn click_once(&self, selector: &str) -> Checked {
         let element = self.element(selector)?;
         let id = element.trim_start_matches("/element/");
-        // Some versions of the driver do not scroll by themselves
-        let script = "arguments[0].scrollIntoView({ block: 'center' })";
+        // Some versions of the driver do not scroll by themselves, and miss
+        // what is still moving
+        let script = "const [element, done] = arguments; \
+            element.scrollIntoView({ block: 'center' }); \
+            const moving = document.getAnimations() \
+                .filter(a => a.effect.getTiming().iterations !== Infinity); \
+            Promise.allSettled(moving.map(a => a.finished)).then(() => done())";
         let args = json!([{ ELEMENT: id }]);
-        self.post("/execute/sync", &json!({ "script": script, "args": args }))?;
+        self.post("/execute/async", &json!({ "script": script, "args": args }))?;
         self.post(&(element + "/click"), &json!({}))?;
         Ok(())
     }
