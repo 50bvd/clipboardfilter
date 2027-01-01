@@ -58,11 +58,11 @@ Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `chore`, `ci`, `i18n`.
 
 ## Translations
 
-UI strings live in `locales/<lang>.json`. Missing keys fall back to English. To add a language, copy `en.json`, translate the values and add it to the list in `crates/app/src/locale.rs` and its name to `LOCALE_NAMES` in `crates/app/ui/renderer.js`.
+UI strings live in `locales/<lang>.json`. Missing keys fall back to English. To add a language, copy `en.json`, translate the values and add it to the list in `crates/app/src/locale.rs` and its name to `LOCALE_NAMES` in `crates/ui/src/settings.rs`.
 
 ## Releases (maintainer)
 
-1. Set the version in `crates/app/tauri.conf.json`, `crates/app/Cargo.toml` and `crates/filter-core/Cargo.toml`, and move the "Unreleased" entries of `CHANGELOG.md` under this version: they are the release notes.
+1. Set the version in `crates/app/tauri.conf.json` and in the `Cargo.toml` of each crate, and move the "Unreleased" entries of `CHANGELOG.md` under this version: they are the release notes.
 2. **Actions › Build & Release › Run workflow**: choose the branch (`develop` for a beta, `main` for a stable version), tick *Publish the release when every test passes* and run it.
 
 The workflow builds the installers, tests them on Windows, macOS and nine Linux distributions, then creates the tag and the release. A version like `2.1.0-beta.1` is published as a pre-release.

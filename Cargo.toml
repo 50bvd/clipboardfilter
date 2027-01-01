@@ -7,6 +7,12 @@ lto = true
 codegen-units = 1
 strip = true
 
+# The program of the interface (WebAssembly)
+[profile.interface]
+inherits = "release"
+opt-level = "s"
+panic = "abort"
+
 # Like release but quick to build, for the end-to-end tests
 [profile.e2e]
 inherits = "release"

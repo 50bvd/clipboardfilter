@@ -4,7 +4,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::sync::Arc;
 
-use filter_core::FilterError;
+use filter_core::{FilterError, explain_invalid_regex, validate_pattern};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager as _, State};
 use tauri_plugin_dialog::DialogExt as _;
@@ -79,6 +79,11 @@ fn handle(
         }
         "app:get-translations" => Ok(core.translations()),
         "app:diagnostics" => Ok(core.diagnostics()),
+        // Sent once the window is complete
+        "app:ready" => {
+            println!("[Window] Interface ready");
+            Ok(true.into())
+        }
         "app:open-help" => {
             core.open_help();
             Ok(true.into())
@@ -136,6 +141,13 @@ fn handle(
             let folder = json!({ "folder": second });
             m.update_filter(text(&first), &folder).map(|()| done())
         }),
+        "filters:validate" => {
+            let pattern = text(&first);
+            let result = validate_pattern(pattern, true, second.as_bool().unwrap_or(false));
+            let error = result.err().map(|error| Invalid::from(error).0);
+            let detail = error.and_then(|_| explain_invalid_regex(pattern));
+            Ok(json!({ "error": error, "detail": detail }))
+        }
         "filters:test" => {
             if text(&first).len() > MAX_TEST_TEXT {
                 return Err(Invalid("textTooLong"));
@@ -178,8 +190,8 @@ fn handle(
 
         "data:reset-defaults" => change(&|m| Ok(json!({ "count": m.reset_defaults() }))),
         "data:delete-custom" => change(&|m| {
-            m.delete_custom();
-            Ok(done())
+            let (filters, folders) = m.delete_custom();
+            Ok(json!({ "deletedFilters": filters, "deletedFolders": folders }))
         }),
 
         "templates:export" => export_template(core, app, &first),

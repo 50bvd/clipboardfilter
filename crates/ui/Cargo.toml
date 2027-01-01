@@ -1,0 +1,43 @@
+[package]
+name = "clipboardfilter-ui"
+version = "2.1.0"
+edition = "2024"
+license-file = "../../LICENSE"
+description = "Interface of ClipboardFilter, compiled to WebAssembly by crates/app/build.rs"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+futures-channel = "0.3"
+js-sys = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The version of wasm-bindgen-cli-support (crates/app) must be the same
+wasm-bindgen = "=0.2.132"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+  "console",
+  "Blob",
+  "CssStyleDeclaration",
+  "Document",
+  "DomTokenList",
+  "Element",
+  "Event",
+  "EventTarget",
+  "File",
+  "FileList",
+  "HtmlElement",
+  "HtmlInputElement",
+  "HtmlOptionElement",
+  "HtmlOptionsCollection",
+  "HtmlSelectElement",
+  "KeyboardEvent",
+  "MediaQueryList",
+  "MouseEvent",
+  "Node",
+  "NodeList",
+  "Storage",
+  "Window",
+] }

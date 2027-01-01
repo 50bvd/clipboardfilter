@@ -1,7 +1,7 @@
 name: CodeQL
 
-# Static analysis of the code for security issues: the app (Rust), its
-# interface (JavaScript) and the workflows.
+# Static analysis of the code for security issues: the app (Rust) and
+# the workflows.
 on:
   push:
     branches: [main, develop]
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [rust, javascript-typescript, actions]
+        language: [rust, actions]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -29,10 +29,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: github/codeql-action/init@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
           build-mode: none
           queries: security-and-quality
 
-      - uses: github/codeql-action/analyze@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7

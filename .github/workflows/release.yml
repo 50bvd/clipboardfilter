@@ -48,15 +48,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           cache: 'npm'
 
       - name: Rust toolchain
-        run: |
-          rustup toolchain install stable --profile minimal
-          rustup default stable
+        run: rustup toolchain install # See rust-toolchain.toml
 
       - name: Libraries (Linux)
         if: runner.os == 'Linux'
@@ -123,12 +121,24 @@ jobs:
             (cd "$RUNNER_TEMP" && "$OLDPWD"/out/*.AppImage --appimage-extract > /dev/null && test -x squashfs-root/usr/bin/clipboardfilter2)
           fi
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ClipboardFilter2-${{ matrix.platform }}
           path: out/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Build the tests of the distributions
+        if: runner.os == 'Linux'
+        run: cargo build --locked -p e2e
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: runner.os == 'Linux'
+        with:
+          name: e2e
+          path: target/debug/e2e
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Install and run the app (Windows)
         if: runner.os == 'Windows'
@@ -142,7 +152,8 @@ jobs:
             Write-Host "$file $($signature.Status) $($signature.SignerCertificate.Subject)"
             if ($signature.Status -in 'NotSigned', 'HashMismatch') { exit 1 }
           }
-          node scripts/e2e-desktop.js $app
+          mkdir shots
+          cargo run --locked -p e2e -- desktop $app shots
           if ($LASTEXITCODE) { exit 1 }
 
           # What the app does to update itself: the installer closes and restarts it
@@ -161,7 +172,16 @@ jobs:
 
       - name: Run the app (Mac)
         if: runner.os == 'macOS'
-        run: node scripts/e2e-desktop.js "target/universal-apple-darwin/release/bundle/macos/ClipboardFilter 2.app/Contents/MacOS/clipboardfilter2"
+        run: |
+          mkdir shots
+          cargo run --locked -p e2e -- desktop "target/universal-apple-darwin/release/bundle/macos/ClipboardFilter 2.app/Contents/MacOS/clipboardfilter2" shots
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && runner.os != 'Linux' }}
+        with:
+          name: screenshots-${{ matrix.platform }}
+          path: shots/
+          retention-days: 7
 
   distributions:
     name: ${{ matrix.image }}
@@ -190,34 +210,34 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: '22'
-          package-manager-cache: false
-
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ClipboardFilter2-linux
           path: packages
 
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: e2e
+
       - name: Install the package
-        run: scripts/e2e-setup.sh "$PWD/packages"
+        run: |
+          chmod +x e2e
+          scripts/e2e-setup.sh "$PWD/packages"
 
       - name: Test on X11
         env:
           HOME: /root
-          E2E_PYTHON: /usr/bin/python3
           # Their WebKitWebDriver never answers
           E2E_NO_DRIVER: ${{ contains(fromJSON('["ubuntu:22.04", "debian:12"]'), matrix.image) && '1' || '' }}
         run: |
           mkdir -p shots
-          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' node scripts/e2e-linux.js /usr/bin/clipboardfilter2 shots
+          # 96 dpi: with another density, WebKitWebDriver clicks next to the buttons
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24 -dpi 96' ./e2e x11 /usr/bin/clipboardfilter2 shots
 
       - name: Test the AppImage
         if: ${{ !cancelled() }}
         env:
           HOME: /root
-          E2E_PYTHON: /usr/bin/python3
           E2E_NO_DRIVER: '1'
         run: | # Extracted: containers cannot mount it
           mkdir -p shots appimage
@@ -226,22 +246,21 @@ jobs:
           (cd appimage && "$file" --appimage-extract > /dev/null)
           export APPDIR="$PWD/appimage/squashfs-root"
           export APPIMAGE="$APPDIR/AppRun"
-          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' node scripts/e2e-linux.js "$APPIMAGE" shots
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24 -dpi 96' ./e2e x11 "$APPIMAGE" shots
 
       - name: Test on Wayland
         if: ${{ !cancelled() }}
         env:
           HOME: /home/tester
-          E2E_PYTHON: /usr/bin/python3
         run: | # Old versions of sway refuse to run as root
           useradd -m tester
-          runuser -u tester -- dbus-run-session -- "$(command -v node)" scripts/e2e-wayland.js /usr/bin/clipboardfilter2
+          runuser -u tester -- dbus-run-session -- "$PWD/e2e" wayland /usr/bin/clipboardfilter2
 
       - name: Artifact name
         if: failure()
         run: echo "NAME=$(echo '${{ matrix.image }}' | tr '/:' '--')" >> "$GITHUB_ENV"
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: screenshots-${{ env.NAME }}
@@ -262,7 +281,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: ClipboardFilter2-*
           merge-multiple: true

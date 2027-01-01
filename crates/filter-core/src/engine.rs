@@ -140,6 +140,11 @@ pub fn validate_pattern(
     compile_pattern(pattern, use_regex, case_sensitive).map(|_| ())
 }
 
+/// What is wrong in a regular expression, in English.
+pub fn explain_invalid_regex(pattern: &str) -> Option<String> {
+    Regex::new(pattern).err().map(|error| error.text)
+}
+
 fn matches_empty(regex: &Regex) -> Option<Match> {
     regex.find_from_ucs2(&[], 0).next()
 }
