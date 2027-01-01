@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [2.1.1] - 2027-01-01
+
+### Fixed
+- Card numbers written with spaces or dashes (`4111 1111 1111 1111`) are masked, as well as the Mastercard numbers that start with 2. The filter of existing installations is updated too, unless you edited it.
+
 ## [2.1.0] - 2027-01-01
 
 The windows of ClipboardFilter are now programmed in Rust too, compiled to WebAssembly. They look and work the same.

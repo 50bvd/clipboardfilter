@@ -377,3 +377,26 @@ fn an_invalid_pattern_is_explained() {
     }
     assert_eq!(explain_invalid_regex("(a)"), None);
 }
+
+#[test]
+fn card_numbers_with_or_without_separators() {
+    let set = defaults(false);
+    let part = |i: usize, size: usize| "4111111111111111"[i..i + size].to_owned();
+    let groups = |separator: &str| [0, 4, 8, 12].map(|i| part(i, 4)).join(separator);
+    for text in [
+        groups(""),
+        groups(" "),
+        groups("-"),
+        format!("{} 12/29 123", groups(" ")),
+        "3782 822463 10005".to_owned(),
+        "2223 0031 2200 3222".to_owned(),
+    ] {
+        let result = set.apply(&text);
+        assert!(result.filtered.starts_with("****-****-****-XXXX"), "{text}");
+        assert_eq!(result.count, 1);
+    }
+    // Not the middle of an IBAN, nor of a longer number
+    for text in ["DE89 4704 0044 0532 0130 00", "4111 1111-1111 1111"] {
+        assert_eq!(set.apply(text).filtered, text);
+    }
+}

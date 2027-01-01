@@ -1,6 +1,6 @@
 [package]
 name = "clipboardfilter2"
-version = "2.1.0"
+version = "2.1.1"
 edition = "2024"
 license-file = "../../LICENSE"
 description = "Filters secrets and personal data out of your clipboard before you paste them"
