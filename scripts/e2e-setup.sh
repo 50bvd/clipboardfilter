@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs the 2.0 package and the tools of its tests on a distribution.
+# Installs the package and the tools of its tests on a distribution.
 # Usage: scripts/e2e-setup.sh <directory of the packages>
 set -eu
 packages=$1
@@ -15,24 +15,24 @@ case "$ID ${ID_LIKE:-}" in
     apt-get install -y -q "$packages"/*.deb
     apt-get install -y -q webkit2gtk-driver || apt-get install -y -q webkitgtk-webdriver || true
     apt-get install -y -q xvfb xauth openbox xdotool xclip dbus sway wtype wl-clipboard \
-      python3-gi gir1.2-gtk-3.0 libglib2.0-bin gnome-settings-daemon-common procps
+      libglib2.0-bin gnome-settings-daemon-common procps
     ;;
   *fedora*)
     dnf install -y -q "$packages"/*.rpm
     dnf install -y -q /usr/bin/WebKitWebDriver || true
     dnf install -y -q xorg-x11-server-Xvfb openbox xdotool xclip dbus-daemon sway wtype \
-      wl-clipboard python3-gobject gtk3 gnome-settings-daemon procps-ng
+      wl-clipboard gnome-settings-daemon procps-ng
     ;;
   *suse*)
     zypper -n -q install --allow-unsigned-rpm "$packages"/*.rpm
     # The image has busybox tools, which conflict with the ones needed
     zypper -n -q install --force-resolution webkitgtk4-minibrowser gawk xvfb-run xauth openbox xdotool xclip dbus-1-daemon sway wtype \
-      wl-clipboard python3-gobject-Gdk typelib-1_0-Gtk-3_0 gnome-settings-daemon procps
+      wl-clipboard gnome-settings-daemon procps
     ;;
   *arch*)
     # No package yet: the program of the .deb, with the libraries it needs
     pacman -Syu --noconfirm --needed -q webkit2gtk-4.1 libayatana-appindicator xorg-server-xvfb openbox xdotool xclip \
-      sway wtype wl-clipboard python-gobject gtk3 gnome-settings-daemon procps-ng binutils
+      sway wtype wl-clipboard gnome-settings-daemon procps-ng binutils
     work=$(mktemp -d)
     (cd "$work" && ar x "$packages"/*.deb && tar xf data.tar.* && cp -r usr /)
     ;;

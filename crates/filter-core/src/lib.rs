@@ -14,7 +14,7 @@ pub mod worker;
 pub use defaults::{DefaultFilter, default_filters, in_match_order};
 pub use engine::{
     FilterDetail, FilterResult, PATTERN_LENGTH_LIMIT, REPLACEMENT_LENGTH_LIMIT, Rule, RuleError,
-    RuleSet, escape_regex, validate_pattern,
+    RuleSet, escape_regex, explain_invalid_regex, validate_pattern,
 };
 pub use literal::required_literal;
 pub use runner::{FilterError, FilterRunner};

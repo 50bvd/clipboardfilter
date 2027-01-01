@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
 use filter_core::{
-    FilterDetail, FilterResult, Rule, RuleError, RuleSet, default_filters, in_match_order,
-    required_literal, validate_pattern,
+    FilterDetail, FilterResult, Rule, RuleError, RuleSet, default_filters, explain_invalid_regex,
+    in_match_order, required_literal, validate_pattern,
 };
 
 const NORMAL_TEXT: &str = include_str!("normal-text.txt");
@@ -355,4 +355,25 @@ fn private_keys_in_a_large_text() {
     assert_eq!(set.apply(&key.repeat(3000)).count, 3000);
     set.apply(&format!("{begin}\n{}", "A b ".repeat(20_000)));
     assert!(started.elapsed().as_secs() < 30);
+}
+
+#[test]
+fn an_invalid_pattern_is_explained() {
+    for pattern in [
+        "(a",
+        "a)",
+        "[a",
+        "a{2,1}",
+        "*",
+        "(?<n>a)(?<n>b)",
+        r"\k<n>(?<m>)",
+    ] {
+        assert_eq!(
+            validate_pattern(pattern, true, false),
+            Err(RuleError::InvalidRegex)
+        );
+        let text = explain_invalid_regex(pattern);
+        assert!(text.is_some_and(|t| !t.is_empty()), "{pattern}");
+    }
+    assert_eq!(explain_invalid_regex("(a)"), None);
 }

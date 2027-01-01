@@ -135,10 +135,10 @@ Templates > Import JSON > Select file
 
 ## 🛠️ Development
 
-ClipboardFilter is written in [Rust](https://rust-lang.org/) with [Tauri](https://tauri.app/): the filtering engine is in `crates/filter-core`, the app in `crates/app` and its interface (HTML, CSS, JavaScript) in `crates/app/ui`.
+ClipboardFilter is written in [Rust](https://rust-lang.org/) with [Tauri](https://tauri.app/): the filtering engine is in `crates/filter-core`, the app in `crates/app`, and its interface in `crates/ui` (compiled to WebAssembly) with its pages in `crates/app/ui` (HTML and CSS).
 
 ### Prerequisites
-- [Rust](https://rustup.rs/) (stable)
+- [Rust](https://rustup.rs/), which installs by itself what `rust-toolchain.toml` lists
 - Linux: `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`
 - Node.js 20+, only to make the installers
 

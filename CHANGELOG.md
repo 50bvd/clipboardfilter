@@ -5,8 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [2.1.0-beta.1] - 2027-01-01
+
+The windows of ClipboardFilter are now programmed in Rust too, compiled to WebAssembly. They look and work the same: this beta is there to check it on your computer.
+
 ### Changed
+- The interface no longer contains any JavaScript written by hand.
+- When a filter is added or changed, its pattern is checked by the filtering engine itself.
 - The project is now only in Rust: the code of the 1.x (Electron) is removed. It stays available at the tag `v1.2.5`.
+
+### Fixed
+- The message shown after deleting all the custom categories and filters gives their number again.
+- Enter in the name of a category no longer opens another window.
+- The first field of a form is ready to be typed in, instead of the cross that closes it.
 
 ## [2.0.0] - 2026-12-31
 

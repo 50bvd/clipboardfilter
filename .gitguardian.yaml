@@ -4,6 +4,6 @@ version: 2
 secret:
   ignored_paths:
     - "crates/filter-core/tests/**"
-    - "scripts/e2e-fixtures.js"
+    - "crates/e2e/src/fixtures.rs"
     - "default-filters.json"
     - "crates/app/data/default-filters-1.0.0.json"

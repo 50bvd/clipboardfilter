@@ -30,9 +30,7 @@ jobs:
           persist-credentials: false
 
       - name: Rust toolchain
-        run: |
-          rustup toolchain install stable --profile minimal --component clippy --component rustfmt
-          rustup default stable
+        run: rustup toolchain install # See rust-toolchain.toml
 
       - name: Libraries (Linux)
         if: runner.os == 'Linux'
@@ -44,6 +42,7 @@ jobs:
         run: |
           cargo fmt --check
           cargo clippy --all-targets --locked -- -D warnings
+          cargo clippy --locked -p clipboardfilter-ui --target wasm32-unknown-unknown -- -D warnings
 
       - name: Unit tests
         run: cargo test --locked
@@ -54,7 +53,8 @@ jobs:
           sudo apt-get install -y webkit2gtk-driver || sudo apt-get install -y webkitgtk-webdriver
           sudo apt-get install -y xvfb dbus-x11
           cargo build --locked --profile e2e -p clipboardfilter2 --features test-server
-          dbus-run-session -- xvfb-run -a node scripts/e2e-update.js target/e2e/clipboardfilter2
+          cargo build --locked -p e2e
+          dbus-run-session -- xvfb-run -a target/debug/e2e update target/e2e/clipboardfilter2
 
   dependency-review:
     name: Dependency review

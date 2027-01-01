@@ -1,7 +1,7 @@
 name: CodeQL
 
-# Static analysis of the code for security issues: the app (Rust), its
-# interface (JavaScript) and the workflows.
+# Static analysis of the code for security issues: the app (Rust) and
+# the workflows.
 on:
   push:
     branches: [main, develop]
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [rust, javascript-typescript, actions]
+        language: [rust, actions]
     runs-on: ubuntu-latest
     permissions:
       contents: read
