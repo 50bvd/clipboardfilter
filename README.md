@@ -27,12 +27,12 @@ A secure clipboard filtering application that automatically detects and masks se
 
 Get the latest version on the [releases page](https://github.com/50bvd/clipboardfilter/releases/latest), or directly:
 
-- **Windows**: [installer](<https://github.com/50bvd/clipboardfilter/releases/download/v2.1.0/ClipboardFilter2_2.1.0_x64-setup.exe>)
-- **macOS** (Apple Silicon and Intel): [.dmg](<https://github.com/50bvd/clipboardfilter/releases/download/v2.1.0/ClipboardFilter2_2.1.0_universal.dmg>)
+- **Windows**: [installer](<https://github.com/50bvd/clipboardfilter/releases/download/v2.1.1/ClipboardFilter2_2.1.1_x64-setup.exe>)
+- **macOS** (Apple Silicon and Intel): [.dmg](<https://github.com/50bvd/clipboardfilter/releases/download/v2.1.1/ClipboardFilter2_2.1.1_universal.dmg>)
 - **Linux**:
-  - [.deb](<https://github.com/50bvd/clipboardfilter/releases/download/v2.1.0/ClipboardFilter2_2.1.0_amd64.deb>) (Debian 12+, Ubuntu 22.04+, Mint…)
-  - [.rpm](<https://github.com/50bvd/clipboardfilter/releases/download/v2.1.0/ClipboardFilter2_2.1.0_x86_64.rpm>) (Fedora, openSUSE…)
-  - [AppImage](<https://github.com/50bvd/clipboardfilter/releases/download/v2.1.0/ClipboardFilter2_2.1.0_amd64.AppImage>) (Arch and other distributions)
+  - [.deb](<https://github.com/50bvd/clipboardfilter/releases/download/v2.1.1/ClipboardFilter2_2.1.1_amd64.deb>) (Debian 12+, Ubuntu 22.04+, Mint…)
+  - [.rpm](<https://github.com/50bvd/clipboardfilter/releases/download/v2.1.1/ClipboardFilter2_2.1.1_x86_64.rpm>) (Fedora, openSUSE…)
+  - [AppImage](<https://github.com/50bvd/clipboardfilter/releases/download/v2.1.1/ClipboardFilter2_2.1.1_amd64.AppImage>) (Arch and other distributions)
 
 **Coming from the 1.x?** The 2.0 is a rewrite in Rust, much lighter, with the same filters. It is installed next to the 1.x as "ClipboardFilter 2" and copies your filters and settings on its first run. Quit the 1.x before starting it (both use the same shortcut), then uninstall the 1.x when you are happy with the new one. The [1.2.5](https://github.com/50bvd/clipboardfilter/releases/tag/v1.2.5) stays available.
 
@@ -44,13 +44,13 @@ Every release file is built by GitHub Actions from this repository and comes wit
 
 ```bash
 # Proves the file was built by this repository's release workflow
-gh attestation verify ClipboardFilter2_2.1.0_amd64.AppImage --repo 50bvd/clipboardfilter
+gh attestation verify ClipboardFilter2_2.1.1_amd64.AppImage --repo 50bvd/clipboardfilter
 
 # Checks the file was not corrupted or modified
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-On Windows (PowerShell): `Get-FileHash .\ClipboardFilter2_2.1.0_x64-setup.exe` and compare with `SHA256SUMS.txt`.
+On Windows (PowerShell): `Get-FileHash .\ClipboardFilter2_2.1.1_x64-setup.exe` and compare with `SHA256SUMS.txt`.
 
 ## 🚀 Quick Start
 
