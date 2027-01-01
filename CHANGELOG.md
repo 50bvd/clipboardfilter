@@ -17,6 +17,8 @@ Ready-made filters by country and by job, in the Templates tab.
 ### Changed
 - An imported template is kept in "My templates", and its filters go in a category with its name.
 
+## [2.1.1] - 2027-01-01
+
 ### Fixed
 - Card numbers written with spaces or dashes (`4111 1111 1111 1111`) are masked, as well as the Mastercard numbers that start with 2. The filter of existing installations is updated too, unless you edited it.
 
