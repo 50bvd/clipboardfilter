@@ -27,6 +27,7 @@ mod wayland;
 #[cfg(target_os = "linux")]
 mod x11;
 
+#[cfg(target_os = "linux")]
 use std::path::Path;
 use std::process::ExitCode;
 

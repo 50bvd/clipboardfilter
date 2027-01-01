@@ -41,6 +41,7 @@ pub fn ensure(condition: bool, otherwise: impl Display) -> Checked {
     }
 }
 
+#[cfg(target_os = "linux")]
 pub fn same<T: PartialEq + std::fmt::Debug>(actual: T, expected: T) -> Checked {
     let message = format!("{actual:?} instead of {expected:?}");
     ensure(actual == expected, message)
