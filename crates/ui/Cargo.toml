@@ -1,6 +1,6 @@
 [package]
 name = "clipboardfilter-ui"
-version = "2.2.0-beta.1"
+version = "2.2.0"
 edition = "2024"
 license-file = "../../LICENSE"
 description = "Interface of ClipboardFilter, compiled to WebAssembly by crates/app/build.rs"

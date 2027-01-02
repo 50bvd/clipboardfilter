@@ -1,6 +1,6 @@
 [package]
 name = "e2e"
-version = "2.2.0-beta.1"
+version = "2.2.0"
 edition = "2024"
 license-file = "../../LICENSE"
 description = "End-to-end tests: they use the real app, clipboard and keyboard"
