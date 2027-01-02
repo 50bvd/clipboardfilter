@@ -196,8 +196,13 @@ impl Test<'_> {
             Ok(())
         })?;
         if let Some(driver) = driver {
-            let session = &self.session;
-            Interface { driver, session }.run()?;
+            let (session, shots) = (&self.session, self.shots);
+            let interface = Interface {
+                driver,
+                session,
+                shots,
+            };
+            interface.run()?;
             driver.screenshot(self.shots, "2-end")?;
         } else {
             println!("     no WebKitWebDriver: only a filter was added, with the keyboard");

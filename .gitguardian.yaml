@@ -6,4 +6,5 @@ secret:
     - "crates/filter-core/tests/**"
     - "crates/e2e/src/fixtures.rs"
     - "default-filters.json"
+    - "presets/**"
     - "crates/app/data/default-filters-1.0.0.json"

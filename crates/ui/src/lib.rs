@@ -11,6 +11,7 @@ mod dom;
 mod filters;
 mod form;
 mod i18n;
+mod library;
 mod main_page;
 mod settings;
 mod shortcut;

@@ -130,20 +130,27 @@ Test your filters before using them.
 3. See the result in the "Output" area
 
 ### 📦 Templates
-Import/export filter packs.
 
-#### Export:
-1. Create your custom filters
-2. Click "Export JSON"
-3. Name your template
-4. Save the .json file
+#### Ready-made filters
+- **By country**: identity documents, tax and social security numbers, bank accounts, companies, phone numbers… of 40 countries. Each country has themes, and each theme has filters with an example.
+- **By job**: what is often hidden in healthcare, banking, human resources, legal, customer support…
 
-#### Import:
-1. Click "Import JSON"
-2. Select a template file
-3. Confirm the import
+Check a country, a job, a theme or a single filter: it is enabled at once. Uncheck it to remove it. The filters appear in a category with the name of the country or job (Filters tab), where you can edit them. Those that ClipboardFilter already had are only switched on in their own category.
 
-**Note:** Default filters are never exported.
+Many numbers are only digits: these filters then need a word before them, such as `NIN: 12345678901`, so that ordinary numbers are left alone. Check the result before sharing an important text.
+
+#### My templates
+1. Click "Create a template"
+2. Choose its filters, then its name and icon
+3. Check it to enable all its filters, uncheck it to remove them
+
+💾 exports a template to a file, 🗑 deletes it.
+
+#### Import
+Click "Import JSON" and select a file: the template is added to "My templates" and enabled.
+
+#### Export
+"Export JSON" writes all your own filters to one file. Default filters are never included.
 
 ### ⚙️ Settings
 

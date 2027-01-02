@@ -1,6 +1,7 @@
 //! Uses every part of the main window, as a user does.
 
 use std::fs;
+use std::path::Path;
 
 use serde_json::json;
 
@@ -19,6 +20,7 @@ pub const FILTERS: usize = 113;
 pub struct Interface<'a> {
     pub driver: &'a Driver,
     pub session: &'a Session,
+    pub shots: Option<&'a Path>,
 }
 
 impl Interface<'_> {
@@ -54,6 +56,8 @@ impl Interface<'_> {
         step("enables and folds a category", || self.category())?;
         step("filters the text of the Test tab", || self.test_tab())?;
         step("imports a template", || self.templates())?;
+        step("enables filters by country and by job", || self.library())?;
+        step("makes a template from some filters", || self.own_template())?;
         step("changes the settings and stores them", || self.settings())?;
         step("records another shortcut", || self.shortcut())?;
         step("describes the system", || self.diagnostics())?;
@@ -305,8 +309,100 @@ impl Interface<'_> {
         d.type_in(".dialog-box input", ESCAPE)?;
         d.wait_for_count(".dialog-overlay", 0)?;
 
-        self.open_tab("filters")?;
-        d.click("[data-action=delete-category][data-id=Imported]")?;
+        // Kept in the library, where it can be disabled and deleted
+        let own = "[data-key^='user/']";
+        d.wait_for(&format!("{own} [data-action=group]:checked"))?;
+        d.click(&format!("{own} [data-action=group]"))?;
+        d.wait_for_count(CARD, FILTERS)?;
+        d.click(&format!("{own} [data-action=group]"))?;
+        d.wait_for_count(CARD, FILTERS + 2)?;
+        d.click(&format!("{own} [data-action=delete]"))?;
+        let question = self.answer(OK)?;
+        ensure(question.contains("My <i>template"), question)?;
+        d.wait_for_count(CARD, FILTERS)?;
+        d.wait_for(".library-list .no-results")
+    }
+
+    fn library(&self) -> Checked {
+        let d = self.driver;
+        self.open_tab("templates")?;
+        d.click(".library-section[data-section=countries]")?;
+        d.wait_for_count(".library-list > .filter-category", 40)?;
+
+        // One filter of one theme
+        d.click("[data-key='country/fr'] .category-title")?;
+        d.click("[data-key='country/fr#identity'] .category-title")?;
+        d.screenshot(self.shots, "3-library")?;
+        d.click("[data-preset='country/fr'][data-filter=cni]")?;
+        d.wait_for_count(CARD, FILTERS + 1)?;
+        let group = "[data-action=group][data-preset='country/fr'][data-theme='']";
+        d.wait_for_property(group, "indeterminate", "true")?;
+
+        // The whole country, then none of it
+        d.click(group)?;
+        wait_for("the filters of France", || {
+            let config = self.session.config()?;
+            let filters = config["filters"].as_array().ok_or("no filters")?;
+            let nir = filters
+                .iter()
+                .find(|f| f["descriptionKey"] == "filters.finance.nirFrance");
+            Ok(nir.ok_or("no NIR filter")?["enabled"] == true)
+        })?;
+        let config = self.session.config()?;
+        same(&config["customFolders"][0]["name"], &json!("France"))?;
+        d.wait_for(&format!("{group}:checked"))?;
+        ensure(d.count(CARD)? > FILTERS + 5, "the filters are missing")?;
+        self.open_tab("test")?;
+        d.paste("#test-input", "Permis n° 123456789012, tél. 06 12 34 56 78")?;
+        d.click("#apply-filters-btn")?;
+        d.wait_for_property(
+            "#test-output",
+            "value",
+            "Permis n° ***PERMIS***, tél. ***PHONE***",
+        )?;
+        self.open_tab("templates")?;
+        d.click(group)?;
+        d.wait_for_count(CARD, FILTERS)?;
+        same(
+            self.session.config()?["customFolders"]
+                .as_array()
+                .map(Vec::len),
+            Some(0),
+        )?;
+
+        // The search opens what it finds
+        d.type_in("#library-search", "aadhaar")?;
+        d.wait_for_count(".library-list > .filter-category", 1)?;
+        d.wait_for("[data-preset='country/in'][data-filter=aadhaar]")?;
+        d.fill("#library-search", "")?;
+
+        d.click(".library-section[data-section=jobs]")?;
+        d.wait_for_count(".library-list > .filter-category", 12)?;
+        let health = "[data-action=group][data-preset='job/health'][data-theme='']";
+        d.click(health)?;
+        d.wait_for("[data-action=edit-folder]")?;
+        d.wait_for(&format!("{health}:checked"))?;
+        d.click(health)?;
+        d.wait_for_count(CARD, FILTERS)
+    }
+
+    fn own_template(&self) -> Checked {
+        let d = self.driver;
+        d.click("#create-template-btn")?;
+        d.wait_for(".dialog-filters")?;
+        d.wait_for(&format!("{OK}[disabled]"))?;
+        d.type_in(".dialog-wide input[type=search]", "projet")?;
+        d.click(".dialog-filters .library-filter:not([hidden]) input")?;
+        d.screenshot(self.shots, "4-choose-filters")?;
+        d.click(OK)?;
+        d.wait_for(".emoji-picker")?;
+        d.type_in(".dialog-box input", &format!("Chantier{ENTER}"))?;
+        let own = "[data-key^='user/']";
+        d.wait_for(&format!("{own} [data-action=export]"))?;
+        ensure(d.text(own)?.contains("Chantier"), "another name")?;
+        d.click(&format!("{own} [data-action=group]"))?;
+        d.wait_for_count(CARD, FILTERS + 1)?;
+        d.click(&format!("{own} [data-action=delete]"))?;
         self.answer(OK)?;
         d.wait_for_count(CARD, FILTERS)
     }

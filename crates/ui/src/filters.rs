@@ -156,13 +156,7 @@ fn blocks(state: &State) -> Vec<String> {
     let names: BTreeSet<&str> = without_folder.map(Filter::category).collect();
     let mut categories: Vec<(&str, String)> =
         names.into_iter().map(|c| (c, category_name(c))).collect();
-    // In the order of the language
-    let none = js_sys::Array::new();
-    let options = js_sys::Object::new();
-    categories.sort_by(|(_, a), (_, b)| {
-        let a = js_sys::JsString::from(a.as_str());
-        a.locale_compare(b, &none, &options).cmp(&0)
-    });
+    categories.sort_by(|(_, a), (_, b)| dom::compare(a, b));
     let categories = categories.iter().filter_map(|(category, title)| {
         let group = Group::Category((*category).to_owned());
         block(state, &group, category_icon(category), title)

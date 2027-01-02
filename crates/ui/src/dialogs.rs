@@ -1,6 +1,7 @@
 //! Messages and questions above the page.
 
 use std::cell::RefCell;
+use std::collections::HashSet;
 use std::rc::Rc;
 
 use futures_channel::oneshot;
@@ -206,6 +207,68 @@ pub async fn folder(title: &str, name: &str, icon: &str) -> Option<(String, Stri
     });
     input.set_placeholder(&t("folders.createPrompt"));
     dialog.show(&input).await
+}
+
+/// Asks for some filters among `(id, name, category)`; returns their ids.
+pub async fn choose_filters(
+    title: &str,
+    filters: Vec<(String, String, String)>,
+) -> Option<HashSet<String>> {
+    let dialog = Dialog::title(title);
+    dom::toggle_class(&dialog.content, "dialog-wide", true);
+    let search: HtmlInputElement = create("input", "form-input", "");
+    search.set_type("search");
+    search.set_placeholder(&t("config.searchPlaceholder"));
+    append(&dialog.content, &search);
+
+    let chosen: Rc<RefCell<HashSet<String>>> = Rc::default();
+    let cancel = dialog.cancel_button();
+    let result = Rc::clone(&chosen);
+    let next = dialog.button(
+        &dialog.buttons,
+        "btn btn-primary",
+        &t("library.next"),
+        move || Some(result.borrow().clone()),
+    );
+    // Nothing to do without any filter
+    let allow = move |allowed: bool| {
+        let _ = next.toggle_attribute_with_force("disabled", !allowed);
+    };
+    allow(false);
+    let allow = Rc::new(allow);
+
+    let list: HtmlElement = create("div", "dialog-list dialog-filters", "");
+    let mut rows = Vec::new();
+    for (id, name, category) in filters {
+        let row: HtmlElement = create("label", "library-filter", "");
+        let check: HtmlInputElement = create("input", "", "");
+        check.set_type("checkbox");
+        append(&row, &check);
+        append(&row, &create("span", "library-filter-name", &name));
+        append(&row, &create("span", "library-example", &category));
+        append(&list, &row);
+        rows.push((format!("{name} {category}").to_lowercase(), row));
+        let (chosen, allow, source) = (Rc::clone(&chosen), Rc::clone(&allow), check.clone());
+        dom::on(&check, "change", move |_: Event| {
+            let mut chosen = chosen.borrow_mut();
+            if source.checked() {
+                chosen.insert(id.clone());
+            } else {
+                chosen.remove(&id);
+            }
+            allow(!chosen.is_empty());
+        });
+    }
+    append(&dialog.content, &list);
+    let field = search.clone();
+    dom::on(&search, "input", move |_: Event| {
+        let text = field.value().trim().to_lowercase();
+        for (name, row) in &rows {
+            row.set_hidden(!name.contains(&text));
+        }
+    });
+    drop(cancel);
+    dialog.show(&search).await
 }
 
 /// Asks for one of the folders; returns its id.

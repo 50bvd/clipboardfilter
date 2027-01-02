@@ -1,6 +1,7 @@
 //! Shortcuts for the page.
 
 use std::cell::Cell;
+use std::cmp::Ordering;
 use std::rc::Rc;
 
 use js_sys::Reflect;
@@ -117,6 +118,13 @@ pub fn escape(text: &str) -> String {
         }
     }
     out
+}
+
+/// Order of two texts in the language of the system.
+pub fn compare(a: &str, b: &str) -> Ordering {
+    let (none, options) = (js_sys::Array::new(), js_sys::Object::new());
+    let a = js_sys::JsString::from(a);
+    a.locale_compare(b, &none, &options).cmp(&0)
 }
 
 /// Calls a function at each event, as long as the page is open.
