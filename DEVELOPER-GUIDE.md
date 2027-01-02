@@ -2,7 +2,7 @@
 
 ## 🏗️ Architecture
 
-ClipboardFilter is a [Rust](https://rust-lang.org/) app with a web interface shown by the system's own web view ([Tauri 2](https://tauri.app/)). No framework and no bundler: the interface is plain HTML, CSS and JavaScript.
+ClipboardFilter is written in [Rust](https://rust-lang.org/). Its windows are web pages shown by the system's own web view ([Tauri 2](https://tauri.app/)): their content is in HTML and CSS, and the program that makes them work is in Rust too, compiled to WebAssembly.
 
 ```
 clipboardfilter/
@@ -15,11 +15,18 @@ clipboardfilter/
 │   │   ├── src/runner.rs       # Runs the engine in another process, with a timeout
 │   │   ├── src/worker.rs       # That other process
 │   │   └── tests/              # Tests, with results of the 1.x engine to compare with
+│   ├── ui/                     # Program of the interface (WebAssembly)
+│   │   ├── src/main_page.rs    # The main window; each tab has its own file
+│   │   ├── src/update_page.rs  # The update window
+│   │   ├── src/api.rs          # Calls the commands of the app
+│   │   └── src/dom.rs          # Shortcuts for the page
+│   ├── e2e/                    # End-to-end tests
 │   └── app/                    # The app
+│       ├── build.rs            # Compiles crates/ui to ui/generated
 │       ├── src/app.rs          # Start, windows, tray icon, notifications, command line
 │       ├── src/ipc.rs          # Commands offered to the interface
-│       ├── src/bridge.js       # `window.api`, the only access of the interface to the app
 │       ├── src/manager.rs      # Filters, folders, settings: validation, storage, migrations
+│       ├── src/library.rs      # Filters by country, by job, and the user's templates
 │       ├── src/clipboard.rs    # Reads and writes the clipboard
 │       ├── src/watcher.rs      # Automatic mode
 │       ├── src/shortcut.rs     # Global shortcut (system, GNOME, desktop portal)
@@ -29,11 +36,12 @@ clipboardfilter/
 │       ├── src/installer.rs    # Downloads, checks and installs them
 │       ├── src/locale.rs       # Translations
 │       ├── data/               # Former default filters, to update the ones users have
-│       ├── ui/                 # Interface
+│       ├── ui/                 # Pages of the interface (HTML and CSS)
 │       └── tauri.conf.json     # Version, identity and installers
 ├── default-filters.json        # The 112 default filters
+├── presets/                    # The filters by country and by job
 ├── locales/                    # en, fr, de, es, it
-└── scripts/                    # End-to-end tests
+└── scripts/                    # Prepares a distribution for the tests
 ```
 
 ### Filtering
@@ -41,7 +49,7 @@ clipboardfilter/
 - Filters run in a separate process (the app started with `--filter-worker`), which ends itself after 3 seconds, or a little more for a large text. Nothing is pasted then, and the slow filter is named in a notification: a text is never returned unfiltered.
 
 ### Security model
-- The interface has no access to the system. It only reaches the app through `window.api.invoke(channel, ...args)`; `ipc.rs` lists the channels and checks every input. Its Content Security Policy forbids remote content and inline scripts.
+- The interface has no access to the system. It only reaches the app through the `ipc` command; `ipc.rs` lists what it may ask and checks every input. Its Content Security Policy forbids remote content and inline scripts.
 - Every dynamic value inserted in the page is escaped, and imported templates are checked by `manager.rs`.
 - External tools (`wl-copy`, `xdotool`…) are run without a shell and with a timeout.
 - The configuration file is only readable by the user. Copied texts are neither stored nor logged; automatic mode only remembers a fingerprint of the last one.
@@ -50,7 +58,7 @@ clipboardfilter/
 
 ## 🚀 Getting started
 
-You need [Rust](https://rustup.rs/) (stable). On Linux, also install `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`. Node.js is only used by the Tauri command line, which makes the installers, and by the end-to-end tests.
+You need [Rust](https://rustup.rs/); `rust-toolchain.toml` adds the WebAssembly target. On Linux, also install `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`. Node.js is only used by the Tauri command line, which makes the installers.
 
 ```bash
 cargo run -p clipboardfilter2      # Run the app (quit the installed one first)
@@ -61,22 +69,23 @@ npm install
 npm run bundle                     # Installers, in target/release/bundle
 ```
 
-Changes in `crates/app/ui` need a new `cargo run`: the interface is part of the program.
+Changes of the interface need a new `cargo run` too: it is part of the program.
 
 ## 🧪 Tests
 
 | Test | What it checks |
 |------|----------------|
-| `cargo test` | Engine, default filters, storage, migrations, updates |
+| `cargo test` | Engine, default filters, storage, migrations, updates, texts of the interface |
 | `crates/filter-core/tests/reference.rs` | Same results as the 1.x engine on 39,000 texts (`reference.jsonl.gz`, written by that engine) |
-| `scripts/e2e-linux.js` | The real app on X11: interface, shortcut, paste, automatic mode |
-| `scripts/e2e-wayland.js` | The real app on Wayland (sway) |
-| `scripts/e2e-desktop.js` | The real app on Windows and macOS |
-| `scripts/e2e-update.js` | In-app updates with a fake GitHub (build with `--features test-server`) |
+| `e2e x11` | The real app on X11: every part of the interface, shortcut, paste, automatic mode |
+| `e2e wayland` | The real app on Wayland (sway) |
+| `e2e desktop` | The real app on Windows and macOS |
+| `e2e update` | In-app updates with a fake GitHub (build with `--features test-server`) |
 
 ```bash
 cargo build --profile e2e -p clipboardfilter2
-dbus-run-session -- xvfb-run -a node scripts/e2e-linux.js target/e2e/clipboardfilter2
+cargo build -p e2e
+dbus-run-session -- xvfb-run -a target/debug/e2e x11 target/e2e/clipboardfilter2
 ```
 
 `scripts/e2e-setup.sh` installs what they need on each distribution. The *Build & Release* workflow runs them on Windows, macOS and nine Linux distributions.
@@ -102,7 +111,7 @@ They are in `default-filters.json`:
 
 ## 🌍 Translations
 
-Copy `locales/en.json`, translate its values, add the language to `crates/app/src/locale.rs` and its name to `LOCALE_NAMES` in `crates/app/ui/renderer.js`.
+Copy `locales/en.json`, translate its values, add the language to `crates/app/src/locale.rs` and its name to `LOCALE_NAMES` in `crates/ui/src/settings.rs`.
 
 ## 🚢 Releases
 

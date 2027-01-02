@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
 use filter_core::{
-    FilterDetail, FilterResult, Rule, RuleError, RuleSet, default_filters, in_match_order,
-    required_literal, validate_pattern,
+    FilterDetail, FilterResult, Rule, RuleError, RuleSet, default_filters, explain_invalid_regex,
+    in_match_order, required_literal, validate_pattern,
 };
 
 const NORMAL_TEXT: &str = include_str!("normal-text.txt");
@@ -355,4 +355,48 @@ fn private_keys_in_a_large_text() {
     assert_eq!(set.apply(&key.repeat(3000)).count, 3000);
     set.apply(&format!("{begin}\n{}", "A b ".repeat(20_000)));
     assert!(started.elapsed().as_secs() < 30);
+}
+
+#[test]
+fn an_invalid_pattern_is_explained() {
+    for pattern in [
+        "(a",
+        "a)",
+        "[a",
+        "a{2,1}",
+        "*",
+        "(?<n>a)(?<n>b)",
+        r"\k<n>(?<m>)",
+    ] {
+        assert_eq!(
+            validate_pattern(pattern, true, false),
+            Err(RuleError::InvalidRegex)
+        );
+        let text = explain_invalid_regex(pattern);
+        assert!(text.is_some_and(|t| !t.is_empty()), "{pattern}");
+    }
+    assert_eq!(explain_invalid_regex("(a)"), None);
+}
+
+#[test]
+fn card_numbers_with_or_without_separators() {
+    let set = defaults(false);
+    let part = |i: usize, size: usize| "4111111111111111"[i..i + size].to_owned();
+    let groups = |separator: &str| [0, 4, 8, 12].map(|i| part(i, 4)).join(separator);
+    for text in [
+        groups(""),
+        groups(" "),
+        groups("-"),
+        format!("{} 12/29 123", groups(" ")),
+        "3782 822463 10005".to_owned(),
+        "2223 0031 2200 3222".to_owned(),
+    ] {
+        let result = set.apply(&text);
+        assert!(result.filtered.starts_with("****-****-****-XXXX"), "{text}");
+        assert_eq!(result.count, 1);
+    }
+    // Not the middle of an IBAN, nor of a longer number
+    for text in ["DE89 4704 0044 0532 0130 00", "4111 1111-1111 1111"] {
+        assert_eq!(set.apply(text).filtered, text);
+    }
 }

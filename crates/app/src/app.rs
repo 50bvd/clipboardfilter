@@ -29,7 +29,6 @@ use crate::{ipc, paste};
 pub const APP_ID: &str = "com.clipboardfilter.v2";
 pub const WORKER_ARG: &str = "--filter-worker";
 const HELP_URL: &str = "https://github.com/50bvd/clipboardfilter#readme";
-const BRIDGE: &str = include_str!("bridge.js");
 const FIRST_UPDATE_CHECK: Duration = Duration::from_secs(15);
 const UPDATE_INTERVAL: Duration = Duration::from_secs(12 * 60 * 60);
 
@@ -124,7 +123,6 @@ impl Core {
                 .inner_size(size.0, size.1)
                 .min_inner_size(min.0, min.1)
                 .center()
-                .initialization_script(BRIDGE)
                 .on_navigation(|url| {
                     url.scheme() == "tauri" || url.host_str() == Some("tauri.localhost")
                 })
@@ -138,7 +136,7 @@ impl Core {
     pub fn show_main_window(self: &Arc<Self>) {
         let title = "ClipboardFilter".to_owned();
         let min = (850.0, 650.0);
-        self.show_window("main", "renderer.html", title, (980.0, 720.0), min);
+        self.show_window("main", "main.html", title, (980.0, 720.0), min);
     }
 
     pub fn show_update_window(self: &Arc<Self>) {

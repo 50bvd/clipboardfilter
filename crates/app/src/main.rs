@@ -4,6 +4,7 @@ mod app;
 mod clipboard;
 mod installer;
 mod ipc;
+mod library;
 mod locale;
 mod manager;
 mod paste;

@@ -18,7 +18,8 @@ A secure clipboard filtering application that automatically detects and masks se
 - 🐧 **Works on Windows, macOS and Linux** — X11 and Wayland (GNOME, KDE Plasma, Sway, Hyprland…)
 - 🛡️ **Fail-safe filtering**: runs in a separate process, slow regexes are stopped and nothing is pasted
 - 🧪 **Live preview** with per-filter match counts, 🔎 filter search
-- 📦 **Template system** for import/export
+- 🌍 **Ready-made filters by country and by job**: 40 countries, 12 jobs, sorted by theme
+- 📦 **Your own templates**, to enable in one click and to share
 - 🎨 **Auto theme detection** (Light/Dark)
 - 🗂️ **Custom folders** for organization
 - ⚙️ **Regex support** for advanced patterns (optionally case-sensitive)
@@ -27,12 +28,12 @@ A secure clipboard filtering application that automatically detects and masks se
 
 Get the latest version on the [releases page](https://github.com/50bvd/clipboardfilter/releases/latest), or directly:
 
-- **Windows**: [installer](<https://github.com/50bvd/clipboardfilter/releases/download/v2.0.0/ClipboardFilter2_2.0.0_x64-setup.exe>)
-- **macOS** (Apple Silicon and Intel): [.dmg](<https://github.com/50bvd/clipboardfilter/releases/download/v2.0.0/ClipboardFilter2_2.0.0_universal.dmg>)
+- **Windows**: [installer](<https://github.com/50bvd/clipboardfilter/releases/download/v2.2.0/ClipboardFilter2_2.2.0_x64-setup.exe>)
+- **macOS** (Apple Silicon and Intel): [.dmg](<https://github.com/50bvd/clipboardfilter/releases/download/v2.2.0/ClipboardFilter2_2.2.0_universal.dmg>)
 - **Linux**:
-  - [.deb](<https://github.com/50bvd/clipboardfilter/releases/download/v2.0.0/ClipboardFilter2_2.0.0_amd64.deb>) (Debian 12+, Ubuntu 22.04+, Mint…)
-  - [.rpm](<https://github.com/50bvd/clipboardfilter/releases/download/v2.0.0/ClipboardFilter2_2.0.0_x86_64.rpm>) (Fedora, openSUSE…)
-  - [AppImage](<https://github.com/50bvd/clipboardfilter/releases/download/v2.0.0/ClipboardFilter2_2.0.0_amd64.AppImage>) (Arch and other distributions)
+  - [.deb](<https://github.com/50bvd/clipboardfilter/releases/download/v2.2.0/ClipboardFilter2_2.2.0_amd64.deb>) (Debian 12+, Ubuntu 22.04+, Mint…)
+  - [.rpm](<https://github.com/50bvd/clipboardfilter/releases/download/v2.2.0/ClipboardFilter2_2.2.0_x86_64.rpm>) (Fedora, openSUSE…)
+  - [AppImage](<https://github.com/50bvd/clipboardfilter/releases/download/v2.2.0/ClipboardFilter2_2.2.0_amd64.AppImage>) (Arch and other distributions)
 
 **Coming from the 1.x?** The 2.0 is a rewrite in Rust, much lighter, with the same filters. It is installed next to the 1.x as "ClipboardFilter 2" and copies your filters and settings on its first run. Quit the 1.x before starting it (both use the same shortcut), then uninstall the 1.x when you are happy with the new one. The [1.2.5](https://github.com/50bvd/clipboardfilter/releases/tag/v1.2.5) stays available.
 
@@ -44,13 +45,13 @@ Every release file is built by GitHub Actions from this repository and comes wit
 
 ```bash
 # Proves the file was built by this repository's release workflow
-gh attestation verify ClipboardFilter2_2.0.0_amd64.AppImage --repo 50bvd/clipboardfilter
+gh attestation verify ClipboardFilter2_2.2.0_amd64.AppImage --repo 50bvd/clipboardfilter
 
 # Checks the file was not corrupted or modified
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-On Windows (PowerShell): `Get-FileHash .\ClipboardFilter2_2.0.0_x64-setup.exe` and compare with `SHA256SUMS.txt`.
+On Windows (PowerShell): `Get-FileHash .\ClipboardFilter2_2.2.0_x64-setup.exe` and compare with `SHA256SUMS.txt`.
 
 ## 🚀 Quick Start
 
@@ -135,10 +136,10 @@ Templates > Import JSON > Select file
 
 ## 🛠️ Development
 
-ClipboardFilter is written in [Rust](https://rust-lang.org/) with [Tauri](https://tauri.app/): the filtering engine is in `crates/filter-core`, the app in `crates/app` and its interface (HTML, CSS, JavaScript) in `crates/app/ui`.
+ClipboardFilter is written in [Rust](https://rust-lang.org/) with [Tauri](https://tauri.app/): the filtering engine is in `crates/filter-core`, the app in `crates/app`, and its interface in `crates/ui` (compiled to WebAssembly) with its pages in `crates/app/ui` (HTML and CSS).
 
 ### Prerequisites
-- [Rust](https://rustup.rs/) (stable)
+- [Rust](https://rustup.rs/), which installs by itself what `rust-toolchain.toml` lists
 - Linux: `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`
 - Node.js 20+, only to make the installers
 

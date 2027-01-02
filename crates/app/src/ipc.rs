@@ -4,14 +4,15 @@ use std::collections::HashSet;
 use std::fs;
 use std::sync::Arc;
 
-use filter_core::FilterError;
+use filter_core::{FilterError, explain_invalid_regex, validate_pattern};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager as _, State};
 use tauri_plugin_dialog::DialogExt as _;
 
 use crate::app::{Core, lock};
+use crate::library::whole_template;
 use crate::locale;
-use crate::manager::{Invalid, Manager};
+use crate::manager::{Invalid, Manager, clean_text};
 use crate::{paste, platform};
 
 const MAX_TEST_TEXT: usize = 10 * 1024 * 1024;
@@ -79,6 +80,11 @@ fn handle(
         }
         "app:get-translations" => Ok(core.translations()),
         "app:diagnostics" => Ok(core.diagnostics()),
+        // Sent once the window is complete
+        "app:ready" => {
+            println!("[Window] Interface ready");
+            Ok(true.into())
+        }
         "app:open-help" => {
             core.open_help();
             Ok(true.into())
@@ -136,6 +142,13 @@ fn handle(
             let folder = json!({ "folder": second });
             m.update_filter(text(&first), &folder).map(|()| done())
         }),
+        "filters:validate" => {
+            let pattern = text(&first);
+            let result = validate_pattern(pattern, true, second.as_bool().unwrap_or(false));
+            let error = result.err().map(|error| Invalid::from(error).0);
+            let detail = error.and_then(|_| explain_invalid_regex(pattern));
+            Ok(json!({ "error": error, "detail": detail }))
+        }
         "filters:test" => {
             if text(&first).len() > MAX_TEST_TEXT {
                 return Err(Invalid("textTooLong"));
@@ -178,16 +191,30 @@ fn handle(
 
         "data:reset-defaults" => change(&|m| Ok(json!({ "count": m.reset_defaults() }))),
         "data:delete-custom" => change(&|m| {
-            m.delete_custom();
-            Ok(done())
+            let (filters, folders) = m.delete_custom();
+            Ok(json!({ "deletedFilters": filters, "deletedFolders": folders }))
         }),
 
+        "library:list" => Ok(lock(&core.manager).library()),
+        "library:set" => change(&|m| {
+            let on = second.as_bool().unwrap_or(false);
+            m.set_preset(&first, on).map(|()| done())
+        }),
+        "templates:create" => change(&|m| m.create_template(&first).map(|()| done())),
+        "templates:delete" => change(&|m| {
+            m.delete_template(text(&first));
+            Ok(done())
+        }),
         "templates:export" => export_template(core, app, &first),
         "templates:import" => {
-            let filters = read_template(core, text(&first)).ok_or(Invalid("importError"))?;
+            let (about, filters) =
+                read_template(core, text(&first)).ok_or(Invalid("importError"))?;
             change(&|m| {
-                let (added, skipped) = m.add_filters(&filters);
-                Ok(json!({ "added": added, "skipped": skipped }))
+                // In the library, and enabled at once
+                let (key, skipped) = m.add_template(&about["name"], &about["icon"], &filters)?;
+                let template = whole_template(m.template(&key).ok_or(Invalid("notFound"))?);
+                m.set_preset(&template, true)?;
+                Ok(json!({ "added": filters.len() - skipped, "skipped": skipped }))
             })
         }
         _ => Err(Invalid("forbidden")),
@@ -195,7 +222,14 @@ fn handle(
 }
 
 fn export_template(core: &Core, app: &AppHandle, meta: &Value) -> Result<Value, Invalid> {
-    let filters = lock(&core.manager).export_custom();
+    // One of the library, or all the user's own filters
+    let (filters, icon) = {
+        let manager = lock(&core.manager);
+        match manager.template(text(&meta["template"])) {
+            Some(template) => (template.file_filters(), template.icon.clone()),
+            None => (manager.export_custom(), String::new()),
+        }
+    };
     if filters.is_empty() {
         return Err(Invalid("noCustomFilters"));
     }
@@ -209,13 +243,16 @@ fn export_template(core: &Core, app: &AppHandle, meta: &Value) -> Result<Value, 
     };
     let name = field("name", 100, "Template");
     let count = filters.len();
-    let template = json!({
+    let mut template = json!({
         "name": name,
         "description": field("description", 500, "Custom template"),
         "author": field("author", 100, "Anonymous"),
         "version": "1.0.0",
         "filters": filters
     });
+    if !icon.is_empty() {
+        template["icon"] = icon.into();
+    }
     let safe = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == '-';
     let file: String = name
         .chars()
@@ -241,12 +278,12 @@ fn export_template(core: &Core, app: &AppHandle, meta: &Value) -> Result<Value, 
     Ok(json!({ "saved": true, "count": count }))
 }
 
-/// The filters of a template, without their folder and default key.
-fn read_template(core: &Core, content: &str) -> Option<Vec<Value>> {
+/// A template file, and its filters without their folder and default key.
+fn read_template(core: &Core, content: &str) -> Option<(Value, Vec<Value>)> {
     if content.len() > MAX_IMPORT {
         return None;
     }
-    let template: Value = serde_json::from_str(content.trim_start_matches('\u{FEFF}')).ok()?;
+    let mut template: Value = serde_json::from_str(content.trim_start_matches('\u{FEFF}')).ok()?;
     let filters = template["filters"].as_array()?;
     let read = |f: &Value| {
         let description = match (text(&f["description"]), text(&f["descriptionKey"])) {
@@ -264,5 +301,9 @@ fn read_template(core: &Core, content: &str) -> Option<Vec<Value>> {
             "enabled": f["enabled"] != json!(false)
         })
     };
-    Some(filters.iter().map(read).collect())
+    let filters = filters.iter().map(read).collect();
+    if clean_text(&template["name"], 80).is_empty() {
+        template["name"] = "Template".into();
+    }
+    Some((template, filters))
 }

@@ -11,7 +11,7 @@ The 2.0 is installed next to the 1.x, as "ClipboardFilter 2", and copies your fi
 
 ### Windows
 1. Download the installer from the releases page
-2. Run `ClipboardFilter2_2.0.0_x64-setup.exe`
+2. Run `ClipboardFilter2_2.2.0_x64-setup.exe`
 3. Follow the installation wizard
 4. The application starts automatically
 
@@ -27,23 +27,23 @@ The 2.0 is installed next to the 1.x, as "ClipboardFilter 2", and copies your fi
 ### Linux
 **Debian/Ubuntu/Mint:**
 ```bash
-sudo apt install ./ClipboardFilter2_2.0.0_amd64.deb
+sudo apt install ./ClipboardFilter2_2.2.0_amd64.deb
 ```
 
 **Fedora:**
 ```bash
-sudo dnf install ./ClipboardFilter2_2.0.0_x86_64.rpm
+sudo dnf install ./ClipboardFilter2_2.2.0_x86_64.rpm
 ```
 
 **openSUSE:**
 ```bash
-sudo zypper install --allow-unsigned-rpm ./ClipboardFilter2_2.0.0_x86_64.rpm
+sudo zypper install --allow-unsigned-rpm ./ClipboardFilter2_2.2.0_x86_64.rpm
 ```
 
 **AppImage (Arch and other distributions):**
 ```bash
-chmod +x ClipboardFilter2_2.0.0_amd64.AppImage
-./ClipboardFilter2_2.0.0_amd64.AppImage
+chmod +x ClipboardFilter2_2.2.0_amd64.AppImage
+./ClipboardFilter2_2.2.0_amd64.AppImage
 ```
 
 #### Optional helpers (recommended)
@@ -130,20 +130,27 @@ Test your filters before using them.
 3. See the result in the "Output" area
 
 ### 📦 Templates
-Import/export filter packs.
 
-#### Export:
-1. Create your custom filters
-2. Click "Export JSON"
-3. Name your template
-4. Save the .json file
+#### Ready-made filters
+- **By country**: identity documents, tax and social security numbers, bank accounts, companies, phone numbers… of 40 countries. Each country has themes, and each theme has filters with an example.
+- **By job**: what is often hidden in healthcare, banking, human resources, legal, customer support…
 
-#### Import:
-1. Click "Import JSON"
-2. Select a template file
-3. Confirm the import
+Check a country, a job, a theme or a single filter: it is enabled at once. Uncheck it to remove it. The filters appear in a category with the name of the country or job (Filters tab), where you can edit them. Those that ClipboardFilter already had are only switched on in their own category.
 
-**Note:** Default filters are never exported.
+Many numbers are only digits: these filters then need a word before them, such as `NIN: 12345678901`, so that ordinary numbers are left alone. Check the result before sharing an important text.
+
+#### My templates
+1. Click "Create a template"
+2. Choose its filters, then its name and icon
+3. Check it to enable all its filters, uncheck it to remove them
+
+💾 exports a template to a file, 🗑 deletes it.
+
+#### Import
+Click "Import JSON" and select a file: the template is added to "My templates" and enabled.
+
+#### Export
+"Export JSON" writes all your own filters to one file. Default filters are never included.
 
 ### ⚙️ Settings
 
@@ -324,5 +331,5 @@ ClipboardFilter is open-source software under the MIT License.
 
 ---
 
-**Version:** 2.0.0  
-**Last updated:** December 2026
+**Version:** 2.2.0  
+**Last updated:** January 2027
