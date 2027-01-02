@@ -237,6 +237,10 @@ impl Interface<'_> {
         })?;
         d.click(group)?;
         wait_for("the other state", || Ok(enabled()? == 5 - first))?;
+        // Once the list is shown again: a click during this change is lost
+        let count = ".category-header[data-key=category-HR] .category-count";
+        let shown = format!("({}/5)", 5 - first);
+        d.wait_for_property(count, "textContent", &shown)?;
         d.click(".category-header[data-key=category-HR] .category-title")?;
         d.wait_for(".filter-category.collapsed [data-id=HR]")?;
         d.click(".category-header[data-key=category-HR] .category-title")?;
